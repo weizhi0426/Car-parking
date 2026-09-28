@@ -4639,19 +4639,13 @@ if (!timeMatch) {
 
 
     lastCalculation = {
-
       station,
-
       durationText,
-
-      fee:
-        calculation.fee,
-
+      fee: calculation.fee,
       entry,
-
-      calculatedAt:
-        now
-
+      calculatedAt: now,
+      rule,
+      forceHoliday
     };
 
   }
@@ -4736,7 +4730,34 @@ if (!timeMatch) {
 
   }
 
+  function buildCopyRateText(rule, forceHoliday) {
+  const lines = [];
 
+  if (rule.weekdayRate === rule.holidayRate) {
+    lines.push(`費率：每半小時 ${rule.weekdayRate} 元`);
+  } else {
+    lines.push(`費率：平日每半小時 ${rule.weekdayRate} 元 / 假日每半小時 ${rule.holidayRate} 元`);
+  }
+
+  if (rule.firstHourMinimum) {
+    lines.push("計費規則：第一小時未滿 1 小時，以 1 小時計");
+  } else {
+    lines.push("計費規則：依每半小時計算");
+  }
+
+  if (rule.weekdayMax === rule.holidayMax && rule.weekdayMax !== null) {
+    lines.push(`每日上限：${rule.weekdayMax} 元`);
+  } else {
+    lines.push(`平日上限：${rule.weekdayMax !== null ? rule.weekdayMax + " 元" : "無上限"}`);
+    lines.push(`假日上限：${rule.holidayMax !== null ? rule.holidayMax + " 元" : "無上限"}`);
+  }
+
+  if (forceHoliday) {
+    lines.push("國定假日：今日為國定假日，故以假日費率計算");
+  }
+
+  return lines.join("\n");
+}
 
   /* =========================================================
      複製收款資訊
@@ -4758,15 +4779,21 @@ if (!timeMatch) {
     }
 
 
+    const rateText = buildCopyRateText(lastCalculation.rule, lastCalculation.forceHoliday);
+
     const text =
-`您的停車時間為：${lastCalculation.durationText}
-收款：${lastCalculation.fee} 元
+    `停車場：${lastCalculation.station}
+    進場時間：${formatCurrentTime(lastCalculation.entry)}
+    計算至時間：${formatCurrentTime(lastCalculation.calculatedAt)}
+    您的停車時間為：${lastCalculation.durationText}
+    ${rateText}
+    收款：${lastCalculation.fee} 元
 
-車P 收款帳號
-中國信託東台南分行 822
-帳 號: 1155-4021-1024
+    車P 收款帳號
+    中國信託東台南分行 822
+    帳 號: 1155-4021-1024
 
-轉帳完成，車子開到出口，再通知開門`;
+    轉帳完成，車子開到出口，再通知開門`;
 
 
     try {
