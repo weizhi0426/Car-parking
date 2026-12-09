@@ -1,2437 +1,841 @@
 <!DOCTYPE html>
 <html lang="zh-Hant">
 <head>
-  <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0, viewport-fit=cover"
-  >
-
-  <link
-    rel="icon"
-    href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%230066cc'/><text y='.9em' font-size='85' font-family='Arial' font-weight='bold' fill='white' x='18'>P</text></svg>"
-  >
-
-  <meta name="apple-mobile-web-app-title" content="停車場控制">
-  <meta name="apple-mobile-web-app-capable" content="yes">
-  <meta name="application-name" content="停車場控制">
-  <meta name="theme-color" content="#0066cc">
-
-  <title>停車場遠端控制0819v5.3</title>
-
-
-  <style>
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      -webkit-tap-highlight-color: transparent;
-    }
-
-    html {
-      scroll-behavior: smooth;
-    }
-
-    body {
-      font-family: 'Segoe UI', Arial, sans-serif;
-      background: #f0f2f5;
-
-      min-height: 100vh;
-
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-
-      padding:
-        max(18px, env(safe-area-inset-top))
-        16px
-        max(30px, env(safe-area-inset-bottom));
-    }
-
-    body.modal-open {
-      overflow: hidden;
-    }
-
-
-    /* =========================================================
-       標題
-    ========================================================= */
-
-    h1 {
-      width: 100%;
-      max-width: 400px;
-
-      font-size: 1.45rem;
-      color: #333;
-
-      margin-top: 4px;
-      margin-bottom: 18px;
-
-      text-align: center;
-      letter-spacing: 1px;
-    }
-
-
-    /* =========================================================
-       停車費計算器
-    ========================================================= */
-
-    .fee-card {
-      width: 100%;
-      max-width: 400px;
-
-      background: white;
-
-      border-radius: 16px;
-      border: 2px solid #dcecff;
-
-      box-shadow: 0 4px 20px rgba(0,0,0,0.10);
-
-      padding: 22px;
-
-      margin-bottom: 22px;
-    }
-
-    .fee-card h2 {
-      font-size: 1.2rem;
-      color: #1565c0;
-
-      text-align: center;
-
-      margin-bottom: 18px;
-      padding-bottom: 12px;
-
-      border-bottom: 2px solid #edf4ff;
-    }
-
-    .fee-form-group {
-        width: 100%;
-        min-width: 0;
-        margin-bottom: 14px;
-        overflow: hidden;
-        }
-
-    .fee-form-group label {
-      display: block;
-
-      font-size: 0.92rem;
-      font-weight: 700;
-      color: #444;
-
-      margin-bottom: 7px;
-    }
-
-    .fee-input,
-    .fee-select {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-    min-height: 52px;
-
-    display: block;
-
-    border: 1px solid #d2d6dc;
-    border-radius: 11px;
-
-    padding: 0 12px;
-
-    font-size: 1rem;
-
-    background: white;
-    color: #333;
-
-    outline: none;
-
-    box-sizing: border-box;
-    }
-
-    /* =========================================================
-    手機日期欄位
-    ========================================================= */
-
-    input[type="date"].fee-input {
-    width: 100%;
-    max-width: 100%;
-    min-width: 0;
-
-    height: 52px;
-    min-height: 52px;
-
-    display: block;
-
-    padding:
-        0 12px;
-
-    border:
-        1px solid #d2d6dc;
-
-    border-radius:
-        11px;
-
-    background:
-        white;
-
-    color:
-        #333;
-
-    font-size:
-        1rem;
-
-    font-weight:
-        600;
-
-    line-height:
-        52px;
-
-    text-align:
-        left;
-
-    box-sizing:
-        border-box;
-
-    -webkit-appearance:
-        none;
-
-    appearance:
-        none;
-    }
-
-
-    /*
-    iPhone / Safari
-    日期文字靠左、垂直置中
-    */
-    input[type="date"].fee-input::-webkit-date-and-time-value {
-    text-align: left;
-
-    min-height:
-        52px;
-
-    line-height:
-        52px;
-
-    padding:
-        0;
-
-    margin:
-        0;
-    }
-
-
-    /*
-    日期內容區域
-    */
-    input[type="date"].fee-input::-webkit-datetime-edit {
-    display:
-        flex;
-
-    align-items:
-        center;
-
-    height:
-        52px;
-
-    padding:
-        0;
-
-    margin:
-        0;
-    }
-
-
-    /*
-    年 / 月 / 日
-    */
-    input[type="date"].fee-input::-webkit-datetime-edit-fields-wrapper {
-    display:
-        flex;
-
-    align-items:
-        center;
-
-    height:
-        100%;
-    }
-
-
-    /*
-    日期小圖示
-    */
-    input[type="date"].fee-input::-webkit-calendar-picker-indicator {
-    width:
-        22px;
-
-    height:
-        22px;
-
-    margin-left:
-        auto;
-
-    cursor:
-        pointer;
-
-    opacity:
-        0.75;
-    }
-    .fee-input:focus,
-    .fee-select:focus {
-      border-color: #1976d2;
-
-      box-shadow:
-        0 0 0 3px rgba(25,118,210,0.10);
-    }
-
-
-    /* =========================================================
-       自製時間欄位
-    ========================================================= */
-
-    .time-picker-button {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      text-align: left;
-
-      cursor: pointer;
-
-      font-weight: 800;
-    }
-
-    .time-picker-button::after {
-      content: "›";
-
-      font-size: 1.4rem;
-      color: #999;
-
-      transform: rotate(90deg);
-    }
-
-
-    /* =========================================================
-       假日
-    ========================================================= */
-
-    .holiday-option {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-
-      padding: 12px;
-
-      background: #fff8e1;
-
-      border-radius: 10px;
-
-      margin-bottom: 14px;
-
-      font-size: 0.9rem;
-      color: #795548;
-    }
-
-    .holiday-option input {
-      width: 20px;
-      height: 20px;
-    }
-
-    .holiday-option label {
-      font-weight: 700;
-    }
-
-
-    /* =========================================================
-       費率
-    ========================================================= */
-
-    .rate-info {
-      background: #f5f7fa;
-
-      border-radius: 10px;
-
-      padding: 12px 13px;
-
-      font-size: 0.84rem;
-      line-height: 1.7;
-
-      color: #555;
-
-      margin-bottom: 15px;
-    }
-
-
-    /* =========================================================
-       計算按鈕
-    ========================================================= */
-
-    .calculate-btn {
-      width: 100%;
-      min-height: 54px;
-
-      border: none;
-      border-radius: 12px;
-
-      background: #1976d2;
-      color: white;
-
-      font-size: 1.05rem;
-      font-weight: 800;
-
-      cursor: pointer;
-    }
-
-    .calculate-btn:active {
-      transform: scale(0.98);
-    }
-
-
-    /* =========================================================
-       計算結果
-    ========================================================= */
-
-    .fee-result {
-      display: none;
-
-      margin-top: 17px;
-
-      border-radius: 12px;
-
-      background: #f0f8ff;
-
-      border: 1px solid #bbdefb;
-
-      padding: 16px;
-    }
-
-    .fee-result.show {
-      display: block;
-    }
-
-    .result-station {
-      font-size: 0.85rem;
-      color: #607d8b;
-
-      margin-bottom: 10px;
-
-      text-align: center;
-    }
-
-    .duration-result {
-        font-size: 0.92rem;
-        color: #333;
-
-        font-weight: 700;
-
-        line-height: 1.5;
-
-        letter-spacing: -0.3px;
-
-        white-space: nowrap;
-    }
-
-    @media (max-width: 380px) {
-    .duration-result {
-        font-size: 0.86rem;
-        letter-spacing: -0.5px;
-    }
-    }
-    .amount-result {
-      margin-top: 4px;
-
-      font-size: 1.45rem;
-
-      color: #d32f2f;
-
-      font-weight: 900;
-
-      line-height: 1.6;
-    }
-
-    .calculation-time {
-      margin-top: 7px;
-
-      color: #888;
-
-      font-size: 0.78rem;
-    }
-
-    .copy-payment-btn {
-      width: 100%;
-
-      min-height: 52px;
-
-      margin-top: 13px;
-
-      border: none;
-      border-radius: 11px;
-
-      background: #4CAF50;
-      color: white;
-
-      font-size: 1rem;
-      font-weight: 800;
-
-      cursor: pointer;
-    }
-
-    .copy-payment-btn:active {
-      transform: scale(0.98);
-    }
-
-    .copy-status {
-      display: none;
-
-      text-align: center;
-
-      margin-top: 10px;
-
-      font-size: 0.85rem;
-      font-weight: 700;
-
-      color: #2e7d32;
-    }
-
-    .fee-error {
-      display: none;
-
-      margin-top: 12px;
-
-      padding: 10px;
-
-      border-radius: 8px;
-
-      background: #ffebee;
-
-      color: #c62828;
-
-      text-align: center;
-
-      font-size: 0.9rem;
-    }
-
-
-    /* =========================================================
-       首頁
-    ========================================================= */
-
-    .parking-home {
-      width: 100%;
-      max-width: 400px;
-    }
-
-    .home-section {
-      margin-bottom: 22px;
-    }
-
-    .home-section-title {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      font-size: 1rem;
-      font-weight: 800;
-
-      color: #444;
-
-      margin-bottom: 11px;
-
-      padding: 0 3px;
-    }
-
-    .home-section-subtitle {
-      font-size: 0.78rem;
-
-      color: #999;
-
-      font-weight: 500;
-    }
-
-
-    /* =========================================================
-       最近使用
-    ========================================================= */
-
-    .recent-grid {
-      display: grid;
-
-      grid-template-columns:
-        repeat(2, minmax(0, 1fr));
-
-      gap: 10px;
-    }
-
-    .recent-station-btn {
-      min-height: 64px;
-
-      border: none;
-
-      border-radius: 13px;
-
-      background: white;
-
-      box-shadow:
-        0 3px 12px rgba(0,0,0,0.08);
-
-      padding: 8px;
-
-      font-size: 0.95rem;
-      font-weight: 800;
-
-      color: #333;
-
-      cursor: pointer;
-    }
-
-    .recent-station-btn:active {
-      background: #e3f2fd;
-
-      transform: scale(0.97);
-    }
-
-
-    /* =========================================================
-       搜尋
-    ========================================================= */
-
-    .station-search-wrap {
-      position: relative;
-
-      margin-bottom: 11px;
-    }
-
-    .station-search {
-      width: 100%;
-      min-height: 52px;
-
-      border: 1px solid #d8dce1;
-
-      border-radius: 12px;
-
-      background: white;
-
-      padding:
-        0 42px 0 15px;
-
-      font-size: 1rem;
-
-      outline: none;
-    }
-
-    .station-search:focus {
-      border-color: #1976d2;
-
-      box-shadow:
-        0 0 0 3px rgba(25,118,210,0.08);
-    }
-
-    .search-icon {
-      position: absolute;
-
-      right: 14px;
-      top: 50%;
-
-      transform:
-        translateY(-50%);
-
-      font-size: 1.1rem;
-
-      pointer-events: none;
-    }
-
-
-    /* =========================================================
-       停車場清單
-    ========================================================= */
-
-    .station-list {
-      display: flex;
-      flex-direction: column;
-
-      gap: 8px;
-    }
-
-    .station-list-btn {
-      width: 100%;
-
-      min-height: 58px;
-
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      border: none;
-
-      border-radius: 12px;
-
-      background: white;
-
-      box-shadow:
-        0 2px 10px rgba(0,0,0,0.06);
-
-      padding: 0 15px;
-
-      color: #333;
-
-      cursor: pointer;
-    }
-
-    .station-list-btn:active {
-      background: #eaf4ff;
-
-      transform: scale(0.99);
-    }
-
-    .station-list-name {
-      font-size: 1rem;
-      font-weight: 750;
-    }
-
-    .station-list-arrow {
-      font-size: 1.3rem;
-
-      color: #aaa;
-    }
-
-    .station-fee-only {
-      font-size: 0.73rem;
-
-      color: #ef6c00;
-
-      background: #fff3e0;
-
-      padding: 4px 7px;
-
-      border-radius: 20px;
-
-      margin-left: auto;
-      margin-right: 8px;
-    }
-
-    .no-search-result {
-      display: none;
-
-      padding: 24px;
-
-      background: white;
-
-      border-radius: 12px;
-
-      text-align: center;
-
-      color: #999;
-    }
-
-
-    /* =========================================================
-       停車場控制彈窗
-    ========================================================= */
-
-    .station-modal {
-      display: none;
-
-      position: fixed;
-
-      inset: 0;
-
-      z-index: 9999;
-
-      background:
-        rgba(0,0,0,0.48);
-
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .station-modal.show {
-      display: flex;
-    }
-
-    .station-sheet {
-      width: 100%;
-      max-width: 480px;
-
-      max-height: 92dvh;
-
-      overflow-y: auto;
-
-      background: #f5f6f8;
-
-      border-radius:
-        22px 22px 0 0;
-
-      box-shadow:
-        0 -8px 30px rgba(0,0,0,0.25);
-
-      padding:
-        12px
-        16px
-        max(20px, env(safe-area-inset-bottom));
-    }
-
-    .sheet-handle {
-      width: 45px;
-      height: 5px;
-
-      border-radius: 20px;
-
-      background: #ccc;
-
-      margin: 0 auto 12px;
-    }
-
-    .station-sheet-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-
-      margin-bottom: 15px;
-    }
-
-    .station-sheet-title {
-      font-size: 1.35rem;
-
-      font-weight: 900;
-
-      color: #222;
-    }
-
-    .station-sheet-close {
-      width: 44px;
-      height: 44px;
-
-      border: none;
-
-      border-radius: 50%;
-
-      background: #e3e5e8;
-
-      color: #444;
-
-      font-size: 1.4rem;
-
-      cursor: pointer;
-    }
-
-    .station-fee-button {
-      width: 100%;
-
-      min-height: 56px;
-
-      border: none;
-
-      border-radius: 12px;
-
-      background: #1565c0;
-
-      color: white;
-
-      font-size: 1.05rem;
-      font-weight: 900;
-
-      margin-bottom: 13px;
-
-      cursor: pointer;
-    }
-
-    .station-fee-button:active {
-      transform: scale(0.98);
-    }
-
-    .gate-card {
-      background: white;
-
-      border-radius: 15px;
-
-      padding: 17px;
-
-      margin-bottom: 12px;
-
-      box-shadow:
-        0 2px 12px rgba(0,0,0,0.06);
-    }
-
-    .gate-card-title {
-      font-size: 1rem;
-
-      font-weight: 900;
-
-      color: #444;
-
-      margin-bottom: 12px;
-    }
-
-    .gate-button-group {
-      display: flex;
-
-      gap: 10px;
-    }
-
-    .gate-btn {
-      flex: 1;
-
-      min-height: 64px;
-
-      border: none;
-
-      border-radius: 13px;
-
-      font-size: 1.08rem;
-      font-weight: 900;
-
-      cursor: pointer;
-    }
-
-    .gate-btn-open {
-      background: #43a047;
-
-      color: white;
-    }
-
-    .gate-btn-close {
-      background: #e53935;
-
-      color: white;
-    }
-
-    .gate-btn:active {
-      transform: scale(0.96);
-    }
-
-    .gate-btn:disabled {
-      opacity: 0.55;
-
-      transform: none;
-    }
-
-    .gate-status {
-      display: none;
-
-      margin-top: 11px;
-
-      padding: 10px;
-
-      border-radius: 9px;
-
-      text-align: center;
-
-      font-size: 0.88rem;
-      font-weight: 700;
-    }
-
-    .gate-status.loading {
-      display: block;
-
-      background: #e3f2fd;
-
-      color: #1565c0;
-    }
-
-    .gate-status.success {
-      display: block;
-
-      background: #e8f5e9;
-
-      color: #2e7d32;
-    }
-
-    .gate-status.error {
-      display: block;
-
-      background: #ffebee;
-
-      color: #c62828;
-    }
-
-    .fee-only-info {
-      padding: 18px;
-
-      border-radius: 13px;
-
-      background: #fff3e0;
-
-      color: #e65100;
-
-      line-height: 1.6;
-
-      font-weight: 700;
-
-      text-align: center;
-    }
-
-    .modal-bottom-close {
-      width: 100%;
-
-      min-height: 50px;
-
-      border: none;
-
-      border-radius: 12px;
-
-      background: #dfe2e6;
-
-      color: #444;
-
-      font-size: 1rem;
-      font-weight: 800;
-
-      margin-top: 3px;
-
-      cursor: pointer;
-    }
-
-
-    /* =========================================================
-       自製時間選擇器
-    ========================================================= */
-
-    .custom-time-modal {
-      display: none;
-
-      position: fixed;
-
-      inset: 0;
-
-      z-index: 20000;
-
-      background:
-        rgba(0,0,0,0.50);
-
-      align-items: flex-end;
-      justify-content: center;
-    }
-
-    .custom-time-modal.show {
-      display: flex;
-    }
-
-    .custom-time-sheet {
-      width: 100%;
-      max-width: 480px;
-
-      background: white;
-
-      border-radius:
-        22px 22px 0 0;
-
-      padding:
-        14px
-        18px
-        max(22px, env(safe-area-inset-bottom));
-
-      box-shadow:
-        0 -8px 30px rgba(0,0,0,0.25);
-    }
-
-    .time-sheet-handle {
-      width: 45px;
-      height: 5px;
-
-      background: #ccc;
-
-      border-radius: 10px;
-
-      margin: 0 auto 13px;
-    }
-
-    .time-picker-title {
-      text-align: center;
-
-      font-size: 1.08rem;
-      font-weight: 800;
-
-      color: #333;
-
-      margin-bottom: 10px;
-    }
-
-    .time-picker-preview {
-      text-align: center;
-
-      font-size: 2.15rem;
-
-      font-weight: 900;
-
-      color: #1565c0;
-
-      margin-bottom: 16px;
-    }
-
-    .time-picker-columns {
-      display: flex;
-
-      align-items: center;
-
-      gap: 9px;
-    }
-
-    .time-column {
-      flex: 1;
-
-      min-width: 0;
-    }
-
-    .time-column-title {
-      text-align: center;
-
-      font-size: 0.83rem;
-
-      color: #888;
-
-      margin-bottom: 7px;
-
-      font-weight: 700;
-    }
-
-    .time-colon {
-      font-size: 1.9rem;
-
-      font-weight: 900;
-
-      color: #777;
-
-      padding-top: 25px;
-    }
-
-    .time-scroll {
-      height: 240px;
-
-      overflow-y: auto;
-
-      border: 1px solid #ddd;
-
-      border-radius: 13px;
-
-      background: #f6f7f9;
-
-      padding: 6px;
-
-      scrollbar-width: none;
-
-      overscroll-behavior: contain;
-    }
-
-    .time-scroll::-webkit-scrollbar {
-      display: none;
-    }
-
-    .time-option {
-      width: 100%;
-
-      height: 48px;
-
-      border: none;
-
-      border-radius: 9px;
-
-      background: transparent;
-
-      font-size: 1.12rem;
-
-      color: #444;
-
-      font-weight: 750;
-
-      cursor: pointer;
-    }
-
-    .time-option.selected {
-      background: #1976d2;
-
-      color: white;
-    }
-
-    .time-option:active {
-      transform: scale(0.96);
-    }
-
-    .time-picker-actions {
-      display: flex;
-
-      gap: 10px;
-
-      margin-top: 17px;
-    }
-
-    .time-cancel-btn,
-    .time-confirm-btn {
-      flex: 1;
-
-      min-height: 54px;
-
-      border: none;
-
-      border-radius: 12px;
-
-      font-size: 1rem;
-
-      font-weight: 800;
-
-      cursor: pointer;
-    }
-
-    .time-cancel-btn {
-      background: #e5e7ea;
-
-      color: #444;
-    }
-
-    .time-confirm-btn {
-      background: #1976d2;
-
-      color: white;
-    }
-
-    .time-confirm-btn:active,
-    .time-cancel-btn:active {
-      transform: scale(0.97);
-    }
-
-
-    @media (min-width: 600px) {
-
-      .station-modal,
-      .custom-time-modal {
-        align-items: center;
-
-        padding: 20px;
-      }
-
-      .station-sheet,
-      .custom-time-sheet {
-        border-radius: 22px;
-      }
-    }
-
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" >
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='15' fill='%230066cc'/><text y='.9em' font-size='85' font-family='Arial' font-weight='bold' fill='white' x='18'>P</text></svg>"
+>
+<meta name="apple-mobile-web-app-title" content="停車場控制">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="application-name" content="停車場控制">
+<meta name="theme-color" content="#0066cc">
+<title>停車場遠端控制0819v5.3</title>
+<style>
+* {
+box-sizing: border-box;
+margin: 0;
+padding: 0;
+-webkit-tap-highlight-color: transparent;
+html {
+scroll-behavior: smooth;
+body {
+font-family: 'Segoe UI', Arial, sans-serif;
+background: #f0f2f5;
+min-height: 100vh;
+display: flex;
+flex-direction: column;
+align-items: center;
+padding:
+max(18px, env(safe-area-inset-top))
+16px
+max(30px, env(safe-area-inset-bottom));
+body.modal-open { overflow: hidden; }
+/* =========================================================
+標題
+========================================================= */
+h1 { width: 100%; max-width: 400px; font-size: 1.45rem; color: #333; margin-top: 4px; margin-bottom: 18px; text-align: center; letter-spacing: 1px; }
+/* =========================================================
+停車費計算器
+========================================================= */
+.fee-card {
+width: 100%;
+max-width: 400px;
+background: white;
+border-radius: 16px;
+border: 2px solid #dcecff;
+box-shadow: 0 4px 20px rgba(0,0,0,0.10);
+padding: 22px;
+margin-bottom: 22px;
+.fee-card h2 {
+font-size: 1.2rem;
+color: #1565c0;
+text-align: center;
+margin-bottom: 18px;
+padding-bottom: 12px;
+border-bottom: 2px solid #edf4ff;
+.fee-form-group {
+width: 100%;
+min-width: 0;
+margin-bottom: 14px;
+overflow: hidden;
+.fee-form-group label {
+display: block;
+font-size: 0.92rem;
+font-weight: 700;
+color: #444;
+margin-bottom: 7px;
+.fee-select { width: 100%; max-width: 100%; min-width: 0; min-height: 52px; display: block; border: 1px solid #d2d6dc; border-radius: 11px; padding: 0 12px; font-size: 1rem; background: white; color: #333; outline: none; box-sizing: border-box; }
+/* =========================================================
+手機日期欄位
+========================================================= */
+input[type="date"].fee-input { width: 100%; max-width: 100%; min-width: 0; height: 52px; min-height: 52px; display: block; padding: 0 12px; border: 1px solid #d2d6dc; border-radius: 11px; background: white; color: #333; font-size: 1rem; font-weight: 600; line-height: 52px; text-align: left; box-sizing: border-box; -webkit-appearance: none; appearance: none; }
+/*
+日期文字靠左、垂直置中
+*/
+input[type="date"].fee-input::-webkit-date-and-time-value { text-align: left; min-height: 52px; line-height: 52px; padding: 0; margin: 0; }
+/*
+日期內容區域
+*/
+input[type="date"].fee-input::-webkit-datetime-edit { display: flex; align-items: center; height: 52px; padding: 0; margin: 0; }
+/*
+年 / 月 / 日
+*/
+input[type="date"].fee-input::-webkit-datetime-edit-fields-wrapper { display: flex; align-items: center; height: 100%; }
+/*
+日期小圖示
+*/
+input[type="date"].fee-input::-webkit-calendar-picker-indicator {
+width:
+22px;
+height:
+22px;
+margin-left:
+auto;
+cursor:
+pointer;
+opacity:
+0.75;
+.fee-select:focus { border-color: #1976d2; box-shadow: 0 0 0 3px rgba(25,118,210,0.10); }
+/* =========================================================
+自製時間欄位
+========================================================= */
+.time-picker-button {
+display: flex;
+align-items: center;
+justify-content: space-between;
+text-align: left;
+cursor: pointer;
+font-weight: 800;
+.time-picker-button::after { content: "›"; font-size: 1.4rem; color: #999; transform: rotate(90deg); }
+/* =========================================================
+假日
+========================================================= */
+.holiday-option {
+display: flex;
+align-items: center;
+gap: 10px;
+padding: 12px;
+background: #fff8e1;
+border-radius: 10px;
+margin-bottom: 14px;
+font-size: 0.9rem;
+color: #795548;
+.holiday-option input {
+width: 20px;
+height: 20px;
+.holiday-option label { font-weight: 700; }
+/* =========================================================
+費率
+========================================================= */
+.rate-info { background: #f5f7fa; border-radius: 10px; padding: 12px 13px; font-size: 0.84rem; line-height: 1.7; color: #555; margin-bottom: 15px; }
+/* =========================================================
+計算按鈕
+========================================================= */
+.calculate-btn {
+width: 100%;
+min-height: 54px;
+border: none;
+border-radius: 12px;
+background: #1976d2;
+color: white;
+font-size: 1.05rem;
+font-weight: 800;
+cursor: pointer;
+.calculate-btn:active { transform: scale(0.98); }
+/* =========================================================
+計算結果
+========================================================= */
+.fee-result {
+display: none;
+margin-top: 17px;
+border-radius: 12px;
+background: #f0f8ff;
+border: 1px solid #bbdefb;
+padding: 16px;
+.fee-result.show {
+display: block;
+.result-station {
+font-size: 0.85rem;
+color: #607d8b;
+margin-bottom: 10px;
+text-align: center;
+.duration-result {
+font-size: 0.92rem;
+color: #333;
+font-weight: 700;
+line-height: 1.5;
+letter-spacing: -0.3px;
+white-space: nowrap;
+@media (max-width: 380px) {
+.duration-result { font-size: 0.86rem; letter-spacing: -0.5px; }
+.amount-result {
+margin-top: 4px;
+font-size: 1.45rem;
+color: #d32f2f;
+font-weight: 900;
+line-height: 1.6;
+.calculation-time {
+margin-top: 7px;
+color: #888;
+font-size: 0.78rem;
+.copy-payment-btn {
+width: 100%;
+min-height: 52px;
+margin-top: 13px;
+border: none;
+border-radius: 11px;
+background: #4CAF50;
+color: white;
+font-size: 1rem;
+font-weight: 800;
+cursor: pointer;
+.copy-payment-btn:active {
+transform: scale(0.98);
+.copy-status {
+display: none;
+text-align: center;
+margin-top: 10px;
+font-size: 0.85rem;
+font-weight: 700;
+color: #2e7d32;
+.fee-error { display: none; margin-top: 12px; padding: 10px; border-radius: 8px; background: #ffebee; color: #c62828; text-align: center; font-size: 0.9rem; }
+/* =========================================================
+首頁
+========================================================= */
+.parking-home {
+width: 100%;
+max-width: 400px;
+.home-section {
+margin-bottom: 22px;
+.home-section-title {
+display: flex;
+align-items: center;
+justify-content: space-between;
+font-size: 1rem;
+font-weight: 800;
+color: #444;
+margin-bottom: 11px;
+padding: 0 3px;
+.home-section-subtitle { font-size: 0.78rem; color: #999; font-weight: 500; }
+/* =========================================================
+最近使用
+========================================================= */
+.recent-grid {
+display: grid;
+grid-template-columns:
+repeat(2, minmax(0, 1fr));
+gap: 10px;
+.recent-station-btn {
+min-height: 64px;
+border: none;
+border-radius: 13px;
+background: white;
+box-shadow:
+0 3px 12px rgba(0,0,0,0.08);
+padding: 8px;
+font-size: 0.95rem;
+font-weight: 800;
+color: #333;
+cursor: pointer;
+.recent-station-btn:active { background: #e3f2fd; transform: scale(0.97); }
+/* =========================================================
+搜尋
+========================================================= */
+.station-search-wrap {
+position: relative;
+margin-bottom: 11px;
+.station-search {
+width: 100%;
+min-height: 52px;
+border: 1px solid #d8dce1;
+border-radius: 12px;
+background: white;
+padding:
+0 42px 0 15px;
+font-size: 1rem;
+outline: none;
+.station-search:focus {
+border-color: #1976d2;
+box-shadow:
+0 0 0 3px rgba(25,118,210,0.08);
+.search-icon { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); font-size: 1.1rem; pointer-events: none; }
+/* =========================================================
+停車場清單
+========================================================= */
+.station-list {
+display: flex;
+flex-direction: column;
+gap: 8px;
+.station-list-btn {
+width: 100%;
+min-height: 58px;
+display: flex;
+align-items: center;
+justify-content: space-between;
+border: none;
+border-radius: 12px;
+background: white;
+box-shadow:
+0 2px 10px rgba(0,0,0,0.06);
+padding: 0 15px;
+color: #333;
+cursor: pointer;
+.station-list-btn:active {
+background: #eaf4ff;
+transform: scale(0.99);
+.station-list-name {
+font-size: 1rem;
+font-weight: 750;
+.station-list-arrow {
+font-size: 1.3rem;
+color: #aaa;
+.station-fee-only {
+font-size: 0.73rem;
+color: #ef6c00;
+background: #fff3e0;
+padding: 4px 7px;
+border-radius: 20px;
+margin-left: auto;
+margin-right: 8px;
+.no-search-result { display: none; padding: 24px; background: white; border-radius: 12px; text-align: center; color: #999; }
+/* =========================================================
+停車場控制彈窗
+========================================================= */
+.station-modal {
+display: none;
+position: fixed;
+inset: 0;
+z-index: 9999;
+background:
+rgba(0,0,0,0.48);
+align-items: flex-end;
+justify-content: center;
+.station-modal.show {
+display: flex;
+.station-sheet {
+width: 100%;
+max-width: 480px;
+max-height: 92dvh;
+overflow-y: auto;
+background: #f5f6f8;
+border-radius:
+22px 22px 0 0;
+box-shadow:
+0 -8px 30px rgba(0,0,0,0.25);
+padding:
+12px
+16px
+max(20px, env(safe-area-inset-bottom));
+.sheet-handle {
+width: 45px;
+height: 5px;
+border-radius: 20px;
+background: #ccc;
+margin: 0 auto 12px;
+.station-sheet-header {
+display: flex;
+align-items: center;
+justify-content: space-between;
+margin-bottom: 15px;
+.station-sheet-title {
+font-size: 1.35rem;
+font-weight: 900;
+color: #222;
+.station-sheet-close {
+width: 44px;
+height: 44px;
+border: none;
+border-radius: 50%;
+background: #e3e5e8;
+color: #444;
+font-size: 1.4rem;
+cursor: pointer;
+.station-fee-button {
+width: 100%;
+min-height: 56px;
+border: none;
+border-radius: 12px;
+background: #1565c0;
+color: white;
+font-size: 1.05rem;
+font-weight: 900;
+margin-bottom: 13px;
+cursor: pointer;
+.station-fee-button:active {
+transform: scale(0.98);
+.gate-card {
+background: white;
+border-radius: 15px;
+padding: 17px;
+margin-bottom: 12px;
+box-shadow:
+0 2px 12px rgba(0,0,0,0.06);
+.gate-card-title {
+font-size: 1rem;
+font-weight: 900;
+color: #444;
+margin-bottom: 12px;
+.gate-button-group {
+display: flex;
+gap: 10px;
+.gate-btn {
+flex: 1;
+min-height: 64px;
+border: none;
+border-radius: 13px;
+font-size: 1.08rem;
+font-weight: 900;
+cursor: pointer;
+.gate-btn-open {
+background: #43a047;
+color: white;
+.gate-btn-close {
+background: #e53935;
+color: white;
+.gate-btn:active {
+transform: scale(0.96);
+.gate-btn:disabled {
+opacity: 0.55;
+transform: none;
+.gate-status {
+display: none;
+margin-top: 11px;
+padding: 10px;
+border-radius: 9px;
+text-align: center;
+font-size: 0.88rem;
+font-weight: 700;
+.gate-status.loading {
+display: block;
+background: #e3f2fd;
+color: #1565c0;
+.gate-status.success {
+display: block;
+background: #e8f5e9;
+color: #2e7d32;
+.gate-status.error {
+display: block;
+background: #ffebee;
+color: #c62828;
+.fee-only-info {
+padding: 18px;
+border-radius: 13px;
+background: #fff3e0;
+color: #e65100;
+line-height: 1.6;
+font-weight: 700;
+text-align: center;
+.modal-bottom-close { width: 100%; min-height: 50px; border: none; border-radius: 12px; background: #dfe2e6; color: #444; font-size: 1rem; font-weight: 800; margin-top: 3px; cursor: pointer; }
+/* =========================================================
+自製時間選擇器
+========================================================= */
+.custom-time-modal {
+display: none;
+position: fixed;
+inset: 0;
+z-index: 20000;
+background:
+rgba(0,0,0,0.50);
+align-items: flex-end;
+justify-content: center;
+.custom-time-modal.show {
+display: flex;
+.custom-time-sheet {
+width: 100%;
+max-width: 480px;
+background: white;
+border-radius:
+22px 22px 0 0;
+padding:
+14px
+18px
+max(22px, env(safe-area-inset-bottom));
+box-shadow:
+0 -8px 30px rgba(0,0,0,0.25);
+.time-sheet-handle {
+width: 45px;
+height: 5px;
+background: #ccc;
+border-radius: 10px;
+margin: 0 auto 13px;
+.time-picker-title {
+text-align: center;
+font-size: 1.08rem;
+font-weight: 800;
+color: #333;
+margin-bottom: 10px;
+.time-picker-preview {
+text-align: center;
+font-size: 2.15rem;
+font-weight: 900;
+color: #1565c0;
+margin-bottom: 16px;
+.time-picker-columns {
+display: flex;
+align-items: center;
+gap: 9px;
+.time-column {
+flex: 1;
+min-width: 0;
+.time-column-title {
+text-align: center;
+font-size: 0.83rem;
+color: #888;
+margin-bottom: 7px;
+font-weight: 700;
+.time-colon {
+font-size: 1.9rem;
+font-weight: 900;
+color: #777;
+padding-top: 25px;
+.time-scroll {
+height: 240px;
+overflow-y: auto;
+border: 1px solid #ddd;
+border-radius: 13px;
+background: #f6f7f9;
+padding: 6px;
+scrollbar-width: none;
+overscroll-behavior: contain;
+.time-scroll::-webkit-scrollbar {
+display: none;
+.time-option {
+width: 100%;
+height: 48px;
+border: none;
+border-radius: 9px;
+background: transparent;
+font-size: 1.12rem;
+color: #444;
+font-weight: 750;
+cursor: pointer;
+.time-option.selected {
+background: #1976d2;
+color: white;
+.time-option:active {
+transform: scale(0.96);
+.time-picker-actions {
+display: flex;
+gap: 10px;
+margin-top: 17px;
+.time-confirm-btn {
+flex: 1;
+min-height: 54px;
+border: none;
+border-radius: 12px;
+font-size: 1rem;
+font-weight: 800;
+cursor: pointer;
+.time-cancel-btn {
+background: #e5e7ea;
+color: #444;
+.time-confirm-btn {
+background: #1976d2;
+color: white;
+.time-cancel-btn:active {
+transform: scale(0.97);
+@media (min-width: 600px) {
+.station-modal,
+.custom-time-modal { align-items: center; padding: 20px; }
+.station-sheet,
+.custom-time-sheet { border-radius: 22px; }
+}
+</style>
 </head>
-
-
 <body>
-
-
-  <h1>
-    🅿️ 停車場遠端控制 v5.3
-  </h1>
-
-
-  <!-- =========================================================
-       停車費快速計算
-  ========================================================== -->
-
-  <div
-    class="fee-card"
-    id="feeCalculator"
-  >
-
-    <h2>
-      💰 停車費快速計算
-    </h2>
-
-
-    <div class="fee-form-group">
-
-      <label for="parkingLot">
-        📍 停車場
-      </label>
-
-      <select
-        id="parkingLot"
-        class="fee-select"
-        onchange="updateRateInfo()"
-      >
-
-        <option value="青年站">
-          青年站
-        </option>
-
-        <option value="太平路站">
-          太平路站
-        </option>
-
-        <option value="三厝街站">
-          三厝街站
-        </option>
-
-        <option value="東英路站">
-          東英路站
-        </option>
-
-        <option value="中華路站">
-          中華路站
-        </option>
-
-        <option value="永春東七路站">
-          永春東七路站
-        </option>
-
-        <option value="豐樂公園站">
-          豐樂公園站
-        </option>
-
-        <option value="民生北路 A站">
-          民生北路 A站
-        </option>
-
-        <option value="民生北路 B站">
-          民生北路 B站
-        </option>
-
-        <option value="益文一街站">
-          益文一街站
-        </option>
-
-        <option value="信義街站">
-          信義街站
-        </option>
-
-        <option value="公益路站">
-          公益路站
-        </option>
-
-        <option value="福利路站">
-          福利路站
-        </option>
-
-      </select>
-
-    </div>
-
-
-    <div class="fee-form-group">
-
-      <label for="entryDate">
-        📅 進場日期
-      </label>
-
-      <input
-        type="date"
-        id="entryDate"
-        class="fee-input"
-      >
-
-    </div>
-
-
-    <!-- 自製時間選擇 -->
-
-        <!-- 進場時間：手機鍵盤直接輸入 -->
-
-    <div class="fee-form-group">
-
-    <label for="entryTime">
-        🕐 進場時間
-    </label>
-
-    <input
-        type="text"
-        id="entryTime"
-        class="fee-input"
-        value="00:00"
-        placeholder="例如 0830"
-        inputmode="numeric"
-        maxlength="5"
-        autocomplete="off"
-        oninput="handleEntryTimeInput(this)"
-        onfocus="handleEntryTimeFocus(this)"
-        onblur="normalizeEntryTime(this)"
-    >
-
-    </div>
-
-
-    <div class="holiday-option">
-
-      <input
-        type="checkbox"
-        id="forceHoliday"
-        onchange="updateRateInfo()"
-      >
-
-      <label for="forceHoliday">
-        今天是國定假日
-      </label>
-
-    </div>
-
-
-    <div
-      class="rate-info"
-      id="rateInfo"
-    ></div>
-
-
-    <button
-      class="calculate-btn"
-      onclick="calculateCurrentFee()"
-    >
-      💰 計算目前停車費
-    </button>
-
-
-    <div
-      class="fee-error"
-      id="feeError"
-    ></div>
-
-
-    <div
-      class="fee-result"
-      id="feeResult"
-    >
-
-      <div
-        class="result-station"
-        id="resultStation"
-      ></div>
-
-
-      <div
-        class="duration-result"
-        id="durationResult"
-      >
-        您的停車時間為：
-      </div>
-
-
-      <div
-        class="amount-result"
-        id="amountResult"
-      >
-        收款：
-      </div>
-
-
-      <div
-        class="calculation-time"
-        id="calculationTime"
-      ></div>
-
-
-      <button
-        class="copy-payment-btn"
-        onclick="copyPaymentMessage()"
-      >
-        📋 複製收款資訊
-      </button>
-
-
-      <div
-        class="copy-status"
-        id="copyStatus"
-      >
-        ✅ 已複製，可以直接貼給客人
-      </div>
-
-    </div>
-
-  </div>
-
-
-  <!-- =========================================================
-       手機停車場首頁
-  ========================================================== -->
-
-  <div class="parking-home">
-
-
-    <!-- 最近使用 -->
-
-    <div class="home-section">
-
-      <div class="home-section-title">
-
-        <span>
-          🕘 最近使用
-        </span>
-
-        <span class="home-section-subtitle">
-          自動記錄
-        </span>
-
-      </div>
-
-
-      <div
-        class="recent-grid"
-        id="recentStations"
-      ></div>
-
-    </div>
-
-
-    <!-- 全部停車場 -->
-
-    <div class="home-section">
-
-      <div class="home-section-title">
-
-        <span>
-          📍 全部停車場
-        </span>
-
-      </div>
-
-
-      <div class="station-search-wrap">
-
-        <input
-          type="search"
-          id="stationSearch"
-          class="station-search"
-          placeholder="搜尋停車場..."
-          oninput="filterStations()"
-        >
-
-        <div class="search-icon">
-          🔍
-        </div>
-
-      </div>
-
-
-      <div
-        class="station-list"
-        id="stationList"
-      ></div>
-
-
-      <div
-        class="no-search-result"
-        id="noSearchResult"
-      >
-        找不到符合的停車場
-      </div>
-
-    </div>
-
-  </div>
-
-
-  <!-- =========================================================
-       停車場控制彈窗
-  ========================================================== -->
-
-  <div
-    class="station-modal"
-    id="stationModal"
-    onclick="stationModalBackgroundClick(event)"
-  >
-
-    <div class="station-sheet">
-
-      <div class="sheet-handle"></div>
-
-
-      <div class="station-sheet-header">
-
-        <div
-          class="station-sheet-title"
-          id="stationModalTitle"
-        >
-          📍 停車場
-        </div>
-
-
-        <button
-          class="station-sheet-close"
-          onclick="closeStationModal()"
-        >
-          ×
-        </button>
-
-      </div>
-
-
-      <button
-        class="station-fee-button"
-        id="modalFeeButton"
-      >
-        💰 計算這個停車場費用
-      </button>
-
-
-      <div
-        id="gateControlContainer"
-      ></div>
-
-
-      <button
-        class="modal-bottom-close"
-        onclick="closeStationModal()"
-      >
-        關閉
-      </button>
-
-    </div>
-
-  </div>
-
-
-  <!-- =========================================================
-       自製時間選擇器
-  ========================================================== -->
-
-  <div
-    class="custom-time-modal"
-    id="customTimeModal"
-    onclick="timePickerBackgroundClick(event)"
-  >
-
-    <div class="custom-time-sheet">
-
-      <div class="time-sheet-handle"></div>
-
-
-      <div class="time-picker-title">
-        🕐 選擇進場時間
-      </div>
-
-
-      <div class="time-picker-preview">
-
-        <span id="timePreviewHour">
-          00
-        </span>
-
-        :
-
-        <span id="timePreviewMinute">
-          00
-        </span>
-
-      </div>
-
-
-      <div class="time-picker-columns">
-
-
-        <!-- 小時 -->
-
-        <div class="time-column">
-
-          <div class="time-column-title">
-            小時
-          </div>
-
-          <div
-            class="time-scroll"
-            id="hourScroll"
-          ></div>
-
-        </div>
-
-
-        <div class="time-colon">
-          :
-        </div>
-
-
-        <!-- 分鐘 -->
-
-        <div class="time-column">
-
-          <div class="time-column-title">
-            分鐘
-          </div>
-
-          <div
-            class="time-scroll"
-            id="minuteScroll"
-          ></div>
-
-        </div>
-
-      </div>
-
-
-      <div class="time-picker-actions">
-
-        <button
-          type="button"
-          class="time-cancel-btn"
-          onclick="closeTimePicker()"
-        >
-          取消
-        </button>
-
-
-        <button
-          type="button"
-          class="time-confirm-btn"
-          onclick="confirmTimePicker()"
-        >
-          確定
-        </button>
-
-      </div>
-
-    </div>
-
-  </div>
-
-
-
+<h1>🅿️ 停車場遠端控制 v5.3</h1>
+<!-- =========================================================
+停車費快速計算
+========================================================== -->
+<div class="fee-card" id="feeCalculator" >
+<h2>💰 停車費快速計算</h2>
+<div class="fee-form-group">
+<label for="parkingLot">📍 停車場</label>
+<select id="parkingLot" class="fee-select" onchange="updateRateInfo()" >
+<option value="青年站">青年站</option>
+<option value="太平路站">太平路站</option>
+<option value="三厝街站">三厝街站</option>
+<option value="東英路站">東英路站</option>
+<option value="中華路站">中華路站</option>
+<option value="永春東七路站">永春東七路站</option>
+<option value="豐樂公園站">豐樂公園站</option>
+<option value="民生北路 A站">民生北路 A站</option>
+<option value="民生北路 B站">民生北路 B站</option>
+<option value="益文一街站">益文一街站</option>
+<option value="信義街站">信義街站</option>
+<option value="公益路站">公益路站</option>
+<option value="福利路站">福利路站</option>
+</select>
+</div>
+<div class="fee-form-group">
+<label for="entryDate">📅 進場日期</label>
+<input type="date" id="entryDate" class="fee-input" >
+</div>
+<!-- 自製時間選擇 -->
+<!-- 進場時間：手機鍵盤直接輸入 -->
+<div class="fee-form-group">
+<label for="entryTime">🕐 進場時間</label>
+<input type="text" id="entryTime" class="fee-input" value="00:00" placeholder="例如 0830" inputmode="numeric" maxlength="5" autocomplete="off" oninput="handleEntryTimeInput(this)" onfocus="handleEntryTimeFocus(this)" onblur="normalizeEntryTime(this)" >
+</div>
+<div class="holiday-option">
+<input type="checkbox" id="forceHoliday" onchange="updateRateInfo()" >
+<label for="forceHoliday">今天是國定假日</label>
+</div>
+<div class="rate-info" id="rateInfo" ></div>
+<button class="calculate-btn" onclick="calculateCurrentFee()" >💰 計算目前停車費</button>
+<div class="fee-error" id="feeError" ></div>
+<div class="fee-result" id="feeResult" >
+<div class="result-station" id="resultStation" ></div>
+<div class="duration-result" id="durationResult" >您的停車時間為：</div>
+<div class="amount-result" id="amountResult" >收款：</div>
+<div class="calculation-time" id="calculationTime" ></div>
+<button class="copy-payment-btn" onclick="copyPaymentMessage()" >📋 複製收款資訊</button>
+<div class="copy-status" id="copyStatus" >✅ 已複製，可以直接貼給客人</div>
+</div>
+</div>
+<!-- =========================================================
+手機停車場首頁
+========================================================== -->
+<div class="parking-home">
+<!-- 最近使用 -->
+<div class="home-section">
+<div class="home-section-title">
+<span>🕘 最近使用</span>
+<span class="home-section-subtitle">自動記錄</span>
+</div>
+<div class="recent-grid" id="recentStations" ></div>
+</div>
+<!-- 全部停車場 -->
+<div class="home-section">
+<div class="home-section-title">
+<span>📍 全部停車場</span>
+</div>
+<div class="station-search-wrap">
+<input type="search" id="stationSearch" class="station-search" placeholder="搜尋停車場..." oninput="filterStations()" >
+<div class="search-icon">🔍</div>
+</div>
+<div class="station-list" id="stationList" ></div>
+<div class="no-search-result" id="noSearchResult" >找不到符合的停車場</div>
+</div>
+</div>
+<!-- =========================================================
+停車場控制彈窗
+========================================================== -->
+<div class="station-modal" id="stationModal" onclick="stationModalBackgroundClick(event)" >
+<div class="station-sheet">
+<div class="sheet-handle"></div>
+<div class="station-sheet-header">
+<div class="station-sheet-title" id="stationModalTitle" >📍 停車場</div>
+<button class="station-sheet-close" onclick="closeStationModal()" >×</button>
+</div>
+<button class="station-fee-button" id="modalFeeButton" >💰 計算這個停車場費用</button>
+<div id="gateControlContainer" ></div>
+<button class="modal-bottom-close" onclick="closeStationModal()" >關閉</button>
+</div>
+</div>
+<!-- =========================================================
+自製時間選擇器
+========================================================== -->
+<div class="custom-time-modal" id="customTimeModal" onclick="timePickerBackgroundClick(event)" >
+<div class="custom-time-sheet">
+<div class="time-sheet-handle"></div>
+<div class="time-picker-title">🕐 選擇進場時間</div>
+<div class="time-picker-preview">
+<span id="timePreviewHour">00</span>
+:
+<span id="timePreviewMinute">00</span>
+</div>
+<div class="time-picker-columns">
+<!-- 小時 -->
+<div class="time-column">
+<div class="time-column-title">小時</div>
+<div class="time-scroll" id="hourScroll" ></div>
+</div>
+<div class="time-colon">:</div>
+<!-- 分鐘 -->
+<div class="time-column">
+<div class="time-column-title">分鐘</div>
+<div class="time-scroll" id="minuteScroll" ></div>
+</div>
+</div>
+<div class="time-picker-actions">
+<button type="button" class="time-cancel-btn" onclick="closeTimePicker()" >取消</button>
+<button type="button" class="time-confirm-btn" onclick="confirmTimePicker()" >確定</button>
+</div>
+</div>
+</div>
 <script>
-
-
-  const WORKER_URL =
-    "https://parking-opener.abc920426920426.workers.dev";
-
-
-  const isLocalFile =
-    window.location.protocol === "file:";
-
-
-
-  /* =========================================================
-     停車場費率
-  ========================================================= */
-
-  const PARKING_RATES = {
-
-    "青年站": {
-
-      weekdayRate: 10,
-
-      holidayRate: 10,
-
-      weekdayMax: 90,
-
-      holidayMax: 90,
-
-      firstHourMinimum: false
-
-    },
-
-
-    "太平路站": {
-
-      weekdayRate: 30,
-
-      holidayRate: 40,
-
-      weekdayMax: 250,
-
-      holidayMax: 250,
-
-      firstHourMinimum: true
-
-    },
-
-
-    "三厝街站": {
-
-      weekdayRate: 30,
-
-      holidayRate: 40,
-
-      weekdayMax: 250,
-
-      holidayMax: 250,
-
-      firstHourMinimum: true
-
-    },
-
-
-    "東英路站": {
-
-      weekdayRate: 30,
-
-      holidayRate: 40,
-
-      weekdayMax: 150,
-
-      holidayMax: 300,
-
-      firstHourMinimum: true
-
-    },
-
-
-    "中華路站": {
-
-      weekdayRate: 30,
-
-      holidayRate: 40,
-
-      weekdayMax: 280,
-
-      holidayMax: null,
-
-      firstHourMinimum: false
-
-    },
-
-
-    "永春東七路站": {
-
-      weekdayRate: 30,
-
-      holidayRate: 40,
-
-      weekdayMax: 250,
-
-      holidayMax: null,
-
-      firstHourMinimum: true
-
-    },
-
-
-    "豐樂公園站": {
-
-      weekdayRate: 15,
-
-      holidayRate: 20,
-
-      weekdayMax: 120,
-
-      holidayMax: 160,
-
-      firstHourMinimum: true
-
-    },
-
-
-    "民生北路 A站": {
-
-      weekdayRate: 20,
-
-      holidayRate: 30,
-
-      weekdayMax: 250,
-
-      holidayMax: 250,
-
-      firstHourMinimum: true
-
-    },
-
-
-    "民生北路 B站": {
-
-      weekdayRate: 20,
-
-      holidayRate: 30,
-
-      weekdayMax: 250,
-
-      holidayMax: 250,
-
-      firstHourMinimum: true
-
-    },
-
-
-    "益文一街站": {
-
-      weekdayRate: 30,
-
-      holidayRate: 30,
-
-      weekdayMax: 120,
-
-      holidayMax: 120,
-
-      firstHourMinimum: false
-
-    },
-
-
-    "信義街站": {
-
-      weekdayRate: 30,
-
-      holidayRate: 40,
-
-      weekdayMax: 200,
-
-      holidayMax: 300,
-
-      firstHourMinimum: false
-
-    },
-
-
-    "公益路站": {
-
-      weekdayRate: 30,
-
-      holidayRate: 40,
-
-      weekdayMax: 180,
-
-      holidayMax: 180,
-
-      firstHourMinimum: false
-
-    },
-
-
-    "福利路站": {
-
-      weekdayRate: 10,
-
-      holidayRate: 10,
-
-      weekdayMax: 90,
-
-      holidayMax: 90,
-
-      firstHourMinimum: false
-
-    }
-
-  };
-
-
-
-  /* =========================================================
-     停車場遠端控制設定
-  ========================================================= */
-
-  const STATIONS = {
-
-
-    "青年站": {
-
-      system: "paku",
-
-      gates: [
-
-        {
-          label: "📤 入口",
-          id: 545
-        },
-
-        {
-          label: "📥 出口",
-          id: 546
-        }
-
-      ]
-
-    },
-
-
-    "太平路站": {
-
-      system: "paku",
-
-      gates: [
-
-        {
-          label: "🚧 柵欄",
-          id: 54
-        }
-
-      ]
-
-    },
-
-
-    "三厝街站": {
-
-      system: "paku",
-
-      gates: [
-
-        {
-          label: "🚧 柵欄",
-          id: 71
-        }
-
-      ]
-
-    },
-
-
-    "東英路站": {
-
-      system: "paku",
-
-      gates: [
-
-        {
-          label: "🚧 柵欄",
-          id: 157
-        }
-
-      ]
-
-    },
-
-
-    "中華路站": {
-
-      system: "paku",
-
-      gates: [
-
-        {
-          label: "🚧 柵欄",
-          id: 168
-        }
-
-      ]
-
-    },
-
-
-    "永春東七路站": {
-
-      system: "paku",
-
-      gates: [
-
-        {
-          label: "📤 入口",
-          id: 228
-        },
-
-        {
-          label: "📥 出口",
-          id: 229
-        }
-
-      ]
-
-    },
-
-
-    "豐樂公園站": {
-
-      system: "paku",
-
-      gates: [
-
-        {
-          label: "🚧 柵欄",
-          id: 269
-        }
-
-      ]
-
-    },
-
-
-    "民生北路 A站": {
-
-      system: "woparker",
-
-      gates: [
-
-        {
-          label: "🚧 柵欄",
-          id: 1728
-        }
-
-      ]
-
-    },
-
-
-    "民生北路 B站": {
-
-      system: "woparker",
-
-      gates: [
-
-        {
-          label: "🚧 柵欄",
-          id: 1732
-        }
-
-      ]
-
-    },
-
-
-    "益文一街站": {
-
-      system: "woparker",
-
-      gates: [
-
-        {
-          label: "📤 入口",
-          id: 1808
-        },
-
-        {
-          label: "📥 出口",
-          id: 1807
-        }
-
-      ]
-
-    },
-
-
-    "信義街站": {
-
-      system: "fortune88",
-
-      gates: [
-
-        {
-          label: "📤 入口",
-          gate: "entrance"
-        },
-
-        {
-          label: "📥 出口",
-          gate: "exit"
-        }
-
-      ]
-
-    },
-
-
-    /* 公益路目前不能開門 */
-
-    "公益路站": {
-    system: null,
-    gates: [],
-    feeOnly: true,
-    externalUrl: "http://122.117.0.168:15000/login"
-    },
-
-
-    /* 福利路目前不能開門 */
-
-    "福利路站": {
-        system: null,
-        gates: [],
-        feeOnly: true,
-        externalUrl: "http://60.248.223.42:15890/DAS/content"
-        },
-
-  };
-
-
-
-  const STATION_ORDER = [
-
-    "青年站",
-
-    "太平路站",
-
-    "三厝街站",
-
-    "東英路站",
-
-    "中華路站",
-
-    "永春東七路站",
-
-    "豐樂公園站",
-
-    "民生北路 A站",
-
-    "民生北路 B站",
-
-    "益文一街站",
-
-    "信義街站",
-
-    "公益路站",
-
-    "福利路站"
-
-  ];
-
-
-
-  let currentStationName =
-    null;
-
-
-  let lastCalculation =
-    null;
-
-
-
-  /* =========================================================
-     最近使用
-  ========================================================= */
-
-  const RECENT_STORAGE_KEY =
-    "parking_recent_stations_v1";
-
-
-  const DEFAULT_RECENT = [
-
-    "青年站",
-
-    "東英路站",
-
-    "信義街站",
-
-    "永春東七路站"
-
-  ];
-
-
-
-  function getRecentStations() {
-
-    try {
-
-      const saved =
-        JSON.parse(
-          localStorage.getItem(
-            RECENT_STORAGE_KEY
-          )
-        );
-
-
-      if (
-        Array.isArray(saved) &&
-        saved.length > 0
-      ) {
-
-        return saved
-          .filter(
-            name =>
-              STATIONS[name]
-          )
-          .slice(
-            0,
-            4
-          );
-
-      }
-
-    } catch (err) {
-
-      console.warn(
-        "最近使用讀取失敗",
-        err
-      );
-
-    }
-
-
-    return [
-      ...DEFAULT_RECENT
-    ];
-
+const WORKER_URL = "https://parking-opener.abc920426920426.workers.dev";
+const isLocalFile = window.location.protocol === "file:";
+/* ========================================================= 停車場費率
+========================================================= */
+const PARKING_RATES = {
+  "青年站": {
+    weekdayRate: 10, holidayRate: 10, weekdayMax: 90, holidayMax: 90, firstHourMinimum: false
+  }, "太平路站": {
+    weekdayRate: 30, holidayRate: 40, weekdayMax: 250, holidayMax: 250, firstHourMinimum: true
+  }, "三厝街站": {
+    weekdayRate: 30, holidayRate: 40, weekdayMax: 250, holidayMax: 250, firstHourMinimum: true
+  }, "東英路站": {
+    weekdayRate: 30, holidayRate: 40, weekdayMax: 150, holidayMax: 300, firstHourMinimum: true
+  }, "中華路站": {
+    weekdayRate: 30, holidayRate: 40, weekdayMax: 280, holidayMax: null, firstHourMinimum: false
+  }, "永春東七路站": {
+    weekdayRate: 30, holidayRate: 40, weekdayMax: 250, holidayMax: null, firstHourMinimum: true
+  }, "豐樂公園站": {
+    weekdayRate: 15, holidayRate: 20, weekdayMax: 120, holidayMax: 160, firstHourMinimum: true
+  }, "民生北路 A站": {
+    weekdayRate: 20, holidayRate: 30, weekdayMax: 250, holidayMax: 250, firstHourMinimum: true
+  }, "民生北路 B站": {
+    weekdayRate: 20, holidayRate: 30, weekdayMax: 250, holidayMax: 250, firstHourMinimum: true
+  }, "益文一街站": {
+    weekdayRate: 30, holidayRate: 30, weekdayMax: 120, holidayMax: 120, firstHourMinimum: false
+  }, "信義街站": {
+    weekdayRate: 30, holidayRate: 40, weekdayMax: 200, holidayMax: 300, firstHourMinimum: false
+  }, "公益路站": {
+    weekdayRate: 30, holidayRate: 40, weekdayMax: 180, holidayMax: 180, firstHourMinimum: false
+  }, "福利路站": {
+    weekdayRate: 10, holidayRate: 10, weekdayMax: 90, holidayMax: 90, firstHourMinimum: false
   }
-
-
-
-  function saveRecentStation(
-    stationName
-  ) {
-
-    let recent =
-      getRecentStations();
-
-
-    recent =
-      recent.filter(
-        name =>
-          name !== stationName
-      );
-
-
-    recent.unshift(
-      stationName
-    );
-
-
-    recent =
-      recent.slice(
-        0,
-        4
-      );
-
-
-    try {
-
-      localStorage.setItem(
-        RECENT_STORAGE_KEY,
-        JSON.stringify(
-          recent
-        )
-      );
-
-    } catch (err) {
-
-      console.warn(
-        "最近使用儲存失敗",
-        err
-      );
-
+};
+/* ========================================================= 停車場遠端控制設定
+========================================================= */
+const STATIONS = {
+  "青年站": {
+    system: "paku", gates: [ {
+      label: "📤 入口", id: 545
+    }, {
+      label: "📥 出口", id: 546
+    } ]
+  }, "太平路站": {
+    system: "paku", gates: [ {
+      label: "🚧 柵欄", id: 54
+    } ]
+  }, "三厝街站": {
+    system: "paku", gates: [ {
+      label: "🚧 柵欄", id: 71
+    } ]
+  }, "東英路站": {
+    system: "paku", gates: [ {
+      label: "🚧 柵欄", id: 157
+    } ]
+  }, "中華路站": {
+    system: "paku", gates: [ {
+      label: "🚧 柵欄", id: 168
+    } ]
+  }, "永春東七路站": {
+    system: "paku", gates: [ {
+      label: "📤 入口", id: 228
+    }, {
+      label: "📥 出口", id: 229
+    } ]
+  }, "豐樂公園站": {
+    system: "paku", gates: [ {
+      label: "🚧 柵欄", id: 269
+    } ]
+  }, "民生北路 A站": {
+    system: "woparker", gates: [ {
+      label: "📤 入口", id: 1729
+    }, {
+      label: "📥 出口", id: 1728
+    } ]
+  }, "民生北路 B站": {
+    system: "woparker", gates: [ {
+      label: "📤 入口", id: 1731
+    }, {
+      label: "📥 出口", id: 1732
+    } ]
+  }, "益文一街站": {
+    system: "woparker", gates: [ {
+      label: "📤 入口", id: 1808
+    }, {
+      label: "📥 出口", id: 1807
+    } ]
+  }, "信義街站": {
+    system: "fortune88", gates: [ {
+      label: "📤 入口", gate: "entrance"
+    }, {
+      label: "📥 出口", gate: "exit"
+    } ]
+  }, /* 公益路目前不能開門 */
+  "公益路站": {
+    system: null, gates: [], feeOnly: true, externalUrl: "http://122.117.0.168:15000/login"
+  }, /* 福利路目前不能開門 */
+  "福利路站": {
+    system: null, gates: [], feeOnly: true, externalUrl: "http://60.248.223.42:15890/DAS/content"
+  }, };
+const STATION_ORDER = [ "青年站", "太平路站", "三厝街站", "東英路站", "中華路站", "永春東七路站", "豐樂公園站", "民生北路 A站", "民生北路 B站", "益文一街站", "信義街站", "公益路站", "福利路站" ];
+let currentStationName = null;
+let lastCalculation = null;
+/* ========================================================= 最近使用
+========================================================= */
+const RECENT_STORAGE_KEY = "parking_recent_stations_v1";
+const DEFAULT_RECENT = [ "青年站", "東英路站", "信義街站", "永春東七路站" ];
+function getRecentStations() {
+  try {
+    const saved = JSON.parse( localStorage.getItem(RECENT_STORAGE_KEY) );
+    if (Array.isArray(saved) &&saved.length > 0) {
+      return saved .filter(name =>STATIONS[name]) .slice(0,4);
     }
-
-
-    renderRecentStations();
-
+  } catch (err) {
+    console.warn("最近使用讀取失敗",err);
   }
-
-
-
-  function renderRecentStations() {
-
-    const container =
-      document.getElementById(
-        "recentStations"
-      );
-
-
-    container.innerHTML =
-      "";
-
-
-    const recent =
-      getRecentStations();
-
-
-    recent.forEach(
-      stationName => {
-
-        const button =
-          document.createElement(
-            "button"
-          );
-
-
-        button.type =
-          "button";
-
-
-        button.className =
-          "recent-station-btn";
-
-
-        button.textContent =
-          `📍 ${stationName}`;
-
-
-        button.onclick =
-          () =>
-            openStationModal(
-              stationName
-            );
-
-
-        container.appendChild(
-          button
-        );
-
-      }
-    );
-
+  return [ ...DEFAULT_RECENT ];
+}
+function saveRecentStation(stationName) {
+  let recent = getRecentStations();
+  recent = recent.filter(name =>name !== stationName);
+  recent.unshift(stationName);
+  recent = recent.slice(0,4);
+  try {
+    localStorage.setItem(RECENT_STORAGE_KEY,JSON.stringify(recent));
+  } catch (err) {
+    console.warn("最近使用儲存失敗",err);
   }
-
-
-
-  /* =========================================================
-     停車場清單
-  ========================================================= */
-
-  function renderStationList(
-    keyword = ""
-  ) {
-
-    const container =
-      document.getElementById(
-        "stationList"
-      );
-
-
-    const noResult =
-      document.getElementById(
-        "noSearchResult"
-      );
-
-
-    container.innerHTML =
-      "";
-
-
-    const search =
-      keyword
-        .trim()
-        .toLowerCase();
-
-
-    const filtered =
-      STATION_ORDER.filter(
-        stationName =>
-          stationName
-            .toLowerCase()
-            .includes(
-              search
-            )
-      );
-
-
-    if (
-      filtered.length === 0
-    ) {
-
-      noResult.style.display =
-        "block";
-
-
-      return;
-
-    }
-
-
-    noResult.style.display =
-      "none";
-
-
-    filtered.forEach(
-      stationName => {
-
-        const station =
-          STATIONS[
-            stationName
-          ];
-
-
-        const button =
-          document.createElement(
-            "button"
-          );
-
-
-        button.type =
-          "button";
-
-
-        button.className =
-          "station-list-btn";
-
-
-        let feeOnlyHtml =
-          "";
-
-
-        if (
-          station.feeOnly
-        ) {
-
-          feeOnlyHtml =
-            `
+  renderRecentStations();
+}
+function renderRecentStations() {
+  const container = document.getElementById( "recentStations" );
+  container.innerHTML = "";
+  const recent = getRecentStations();
+  recent.forEach( stationName => {
+    const button = document.createElement( "button" );
+    button.type = "button";
+    button.className = "recent-station-btn";
+    button.textContent =`📍 ${stationName}`;
+button.onclick = () =>
+openStationModal(stationName);
+container.appendChild(button);
+} );
+}
+/* ========================================================= 停車場清單
+========================================================= */
+function renderStationList(keyword = "") {
+  const container = document.getElementById( "stationList" );
+  const noResult = document.getElementById( "noSearchResult" );
+  container.innerHTML = "";
+  const search = keyword .trim() .toLowerCase();
+  const filtered = STATION_ORDER.filter( stationName =>
+  stationName .toLowerCase() .includes(search) );
+  if (filtered.length === 0) {
+    noResult.style.display = "block";
+    return;
+  }
+  noResult.style.display = "none";
+  filtered.forEach( stationName => {
+    const station = STATIONS[ stationName ];
+    const button = document.createElement( "button" );
+    button.type = "button";
+    button.className = "station-list-btn";
+    let feeOnlyHtml = "";
+    if (station.feeOnly) {
+      feeOnlyHtml =`
             <span class="station-fee-only">
               只算費用
             </span>
             `;
-
-        }
-
-
-        button.innerHTML =
-          `
+}
+button.innerHTML =`
           <span class="station-list-name">
             📍 ${stationName}
           </span>
@@ -2442,179 +846,51 @@
             ›
           </span>
           `;
-
-
-        button.onclick =
-          () =>
-            openStationModal(
-              stationName
-            );
-
-
-        container.appendChild(
-          button
-        );
-
-      }
-    );
-
+button.onclick = () =>
+openStationModal(stationName);
+container.appendChild(button);
+} );
+}
+function filterStations() {
+  const keyword = document.getElementById( "stationSearch" ).value;
+  renderStationList(keyword);
+}
+/* ========================================================= 開啟停車場控制
+========================================================= */
+function openStationModal(stationName) {
+  const station = STATIONS[ stationName ];
+  if (!station) {
+    return;
   }
-
-
-
-  function filterStations() {
-
-    const keyword =
-      document.getElementById(
-        "stationSearch"
-      ).value;
-
-
-    renderStationList(
-      keyword
-    );
-
+  currentStationName = stationName;
+  saveRecentStation(stationName);
+  document.getElementById("stationModalTitle").textContent =`📍 ${stationName}`;
+const feeButton = document.getElementById( "modalFeeButton" );
+feeButton.onclick = () =>
+openFeeFromStation(stationName);
+renderGateControls(stationName);
+document.getElementById("stationModal").classList.add("show");
+document.body.classList.add("modal-open");
+}
+function closeStationModal() {
+  document.getElementById("stationModal").classList.remove("show");
+  document.body.classList.remove("modal-open");
+}
+function stationModalBackgroundClick(event) {
+  if (event.target.id ==="stationModal") {
+    closeStationModal();
   }
-
-
-
-  /* =========================================================
-     開啟停車場控制
-  ========================================================= */
-
-  function openStationModal(
-    stationName
-  ) {
-
-    const station =
-      STATIONS[
-        stationName
-      ];
-
-
-    if (!station) {
-
-      return;
-
-    }
-
-
-    currentStationName =
-      stationName;
-
-
-    saveRecentStation(
-      stationName
-    );
-
-
-    document.getElementById(
-      "stationModalTitle"
-    ).textContent =
-      `📍 ${stationName}`;
-
-
-    const feeButton =
-      document.getElementById(
-        "modalFeeButton"
-      );
-
-
-    feeButton.onclick =
-      () =>
-        openFeeFromStation(
-          stationName
-        );
-
-
-    renderGateControls(
-      stationName
-    );
-
-
-    document.getElementById(
-      "stationModal"
-    ).classList.add(
-      "show"
-    );
-
-
-    document.body.classList.add(
-      "modal-open"
-    );
-
-  }
-
-
-
-  function closeStationModal() {
-
-    document.getElementById(
-      "stationModal"
-    ).classList.remove(
-      "show"
-    );
-
-
-    document.body.classList.remove(
-      "modal-open"
-    );
-
-  }
-
-
-
-  function stationModalBackgroundClick(
-    event
-  ) {
-
-    if (
-      event.target.id ===
-      "stationModal"
-    ) {
-
-      closeStationModal();
-
-    }
-
-  }
-
-
-
-  /* =========================================================
-     開門按鈕
-  ========================================================= */
-
-  function renderGateControls(
-    stationName
-  ) {
-
-    const station =
-      STATIONS[
-        stationName
-      ];
-
-
-    const container =
-      document.getElementById(
-        "gateControlContainer"
-      );
-
-
-    container.innerHTML =
-      "";
-
-
-    if (
-        station.feeOnly ||
-        !station.gates ||
-        station.gates.length === 0
-        ) {
-
-        let externalButton = "";
-
-        if (station.externalUrl) {
-            externalButton = `
+}
+/* ========================================================= 開門按鈕
+========================================================= */
+function renderGateControls(stationName) {
+  const station = STATIONS[ stationName ];
+  const container = document.getElementById( "gateControlContainer" );
+  container.innerHTML = "";
+  if (station.feeOnly ||!station.gates ||station.gates.length === 0) {
+    let externalButton = "";
+    if (station.externalUrl) {
+      externalButton =`
             <button
                 type="button"
                 class="station-fee-button"
@@ -2624,9 +900,8 @@
                 🌐 前往${stationName.replace("站", "")}系統
             </button>
             `;
-        }
-
-        container.innerHTML = `
+}
+container.innerHTML =`
             <div class="fee-only-info">
             此停車場目前無法由本頁遠端開門。<br>
             可使用停車費計算，或前往原控制系統。
@@ -2634,29 +909,12 @@
 
             ${externalButton}
         `;
-
-        return;
-        }
-
-
-    station.gates.forEach(
-      (
-        gate,
-        gateIndex
-      ) => {
-
-        const gateCard =
-          document.createElement(
-            "div"
-          );
-
-
-        gateCard.className =
-          "gate-card";
-
-
-        gateCard.innerHTML =
-          `
+return;
+}
+station.gates.forEach( (gate,gateIndex) => {
+  const gateCard = document.createElement( "div" );
+  gateCard.className = "gate-card";
+  gateCard.innerHTML =`
           <div class="gate-card-title">
             ${gate.label}
           </div>
@@ -2691,2098 +949,587 @@
 
           <div class="gate-status"></div>
           `;
-
-
-        container.appendChild(
-          gateCard
-        );
-
-      }
-    );
-
-  }
-
-
+container.appendChild(gateCard);
+} );
+}
 function openExternalParkingSite(url) {
   window.open(url, "_blank");
 }
-  /* =========================================================
-     執行遠端開門
-  ========================================================= */
-
-  async function runStationGate(
-    stationName,
-    gateIndex,
-    action,
-    btnEl
-  ) {
-
-    const station =
-      STATIONS[
-        stationName
-      ];
-
-
-    const gate =
-      station.gates[
-        gateIndex
-      ];
-
-
-    const gateCard =
-      btnEl.closest(
-        ".gate-card"
-      );
-
-
-    const buttons =
-      gateCard.querySelectorAll(
-        ".gate-btn"
-      );
-
-
-    const statusEl =
-      gateCard.querySelector(
-        ".gate-status"
-      );
-
-
-    buttons.forEach(
-      button =>
-        button.disabled =
-          true
-    );
-
-
-    statusEl.className =
-      "gate-status loading";
-
-
-    statusEl.textContent =
-      action === "open"
-        ? "⏳ 開門中..."
-        : "⏳ 關門中...";
-
-
-    try {
-
-      let url =
-        "";
-
-
-      if (
-        station.system ===
-        "paku"
-      ) {
-
-        url =
-          `${WORKER_URL}/api/paku/gate?action=${action}&dev_id=${gate.id}`;
-
-      }
-
-
-      else if (
-        station.system ===
-        "woparker"
-      ) {
-
-        url =
-          `${WORKER_URL}/api/woparker/${action}?id=${gate.id}`;
-
-      }
-
-
-      else if (
-        station.system ===
-        "fortune88"
-      ) {
-
-        url =
-          `${WORKER_URL}/api/fortune88/${action}/${gate.gate}`;
-
-      }
-
-
-      else {
-
-        throw new Error(
-          "此停車場沒有開門設定"
-        );
-
-      }
-
-
-      const response =
-        await fetch(
-          url,
-          {
-            method:
-              "GET"
-          }
-        );
-
-
-      let data =
-        {};
-
-
-      try {
-
-        data =
-          await response.json();
-
-      } catch (err) {
-
-        data =
-          {};
-
-      }
-
-
-      if (
-        !response.ok
-      ) {
-
-        throw new Error(
-          data.error ||
-          `HTTP ${response.status}`
-        );
-
-      }
-
-
-      statusEl.className =
-        "gate-status success";
-
-
-      statusEl.textContent =
-        action === "open"
-          ? "✅ 開門成功！"
-          : "✅ 關門成功！";
-
-
-    } catch (err) {
-
-      console.error(
-        `[${stationName}]`,
-        err
-      );
-
-
-      statusEl.className =
-        "gate-status error";
-
-
-      statusEl.textContent =
-        `❌ 失敗：${err.message.substring(0, 50)}`;
-
-
-    } finally {
-
-      setTimeout(
-        () => {
-
-          buttons.forEach(
-            button =>
-              button.disabled =
-                false
-          );
-
-        },
-        2000
-      );
-
-    }
-
-  }
-
-
-
-  /* =========================================================
-     從停車場跳到費用
-  ========================================================= */
-
-  function openFeeFromStation(
-    stationName
-  ) {
-
-    closeStationModal();
-
-
-    document.getElementById(
-      "parkingLot"
-    ).value =
-      stationName;
-
-
-    updateRateInfo();
-
-
-    document.getElementById(
-      "feeResult"
-    ).classList.remove(
-      "show"
-    );
-
-
-    document.getElementById(
-      "feeError"
-    ).style.display =
-      "none";
-
-
-    setEntryTime(
-      "00:00"
-    );
-
-
-    document.getElementById(
-      "feeCalculator"
-    ).scrollIntoView({
-
-      behavior:
-        "smooth",
-
-      block:
-        "start"
-
-    });
-
-  }
-
-
-
-  /* =========================================================
-     自製時間選擇器
-  ========================================================= */
-
-  let selectedHour =
-    0;
-
-
-  let selectedMinute =
-    0;
-
-
-
-  function buildTimePicker() {
-
-    const hourScroll =
-      document.getElementById(
-        "hourScroll"
-      );
-
-
-    const minuteScroll =
-      document.getElementById(
-        "minuteScroll"
-      );
-
-
-    hourScroll.innerHTML =
-      "";
-
-
-    minuteScroll.innerHTML =
-      "";
-
-
-    /* 小時 00 ~ 23 */
-
-    for (
-      let hour = 0;
-      hour <= 23;
-      hour++
-    ) {
-
-      const button =
-        document.createElement(
-          "button"
-        );
-
-
-      button.type =
-        "button";
-
-
-      button.className =
-        "time-option";
-
-
-      button.textContent =
-        String(
-          hour
-        ).padStart(
-          2,
-          "0"
-        );
-
-
-      button.dataset.value =
-        hour;
-
-
-      button.onclick =
-        () =>
-          selectHour(
-            hour
-          );
-
-
-      hourScroll.appendChild(
-        button
-      );
-
-    }
-
-
-    /* 分鐘 00 ~ 59 */
-
-    for (
-      let minute = 0;
-      minute <= 59;
-      minute++
-    ) {
-
-      const button =
-        document.createElement(
-          "button"
-        );
-
-
-      button.type =
-        "button";
-
-
-      button.className =
-        "time-option";
-
-
-      button.textContent =
-        String(
-          minute
-        ).padStart(
-          2,
-          "0"
-        );
-
-
-      button.dataset.value =
-        minute;
-
-
-      button.onclick =
-        () =>
-          selectMinute(
-            minute
-          );
-
-
-      minuteScroll.appendChild(
-        button
-      );
-
-    }
-
-  }
-
-
-
-  function setEntryTime(value) {
-
-  document.getElementById(
-    "entryTime"
-  ).value = value;
-
+/* ========================================================= 執行遠端開門
+========================================================= */
+async function runStationGate(stationName, gateIndex, action, btnEl) {
+  const station = STATIONS[ stationName ];
+  const gate = station.gates[ gateIndex ];
+  const gateCard = btnEl.closest( ".gate-card" );
+  const buttons = gateCard.querySelectorAll( ".gate-btn" );
+  const statusEl = gateCard.querySelector( ".gate-status" );
+  buttons.forEach(button =>button.disabled =true);
+  statusEl.className = "gate-status loading";
+  statusEl.textContent = action === "open" ? "⏳ 開門中..." : "⏳ 關門中...";
+  try {
+    let url = "";
+    if (station.system ==="paku") {
+      url =`${WORKER_URL}/api/paku/gate?action=${action}&dev_id=${gate.id}`;
 }
-
-
+else if (station.system ==="woparker") {
+  url =`${WORKER_URL}/api/woparker/${action}?id=${gate.id}`;
+}
+else if (station.system ==="fortune88") {
+  url =`${WORKER_URL}/api/fortune88/${action}/${gate.gate}`;
+}
+else {
+  throw new Error("此停車場沒有開門設定");
+}
+const response = await fetch( url, {
+  method: "GET"
+} );
+let data = {};
+try {
+  data = await response.json();
+} catch (err) {
+  data = {};
+}
+if (!response.ok) {
+  throw new Error( data.error ||`HTTP ${response.status}`);
+}
+statusEl.className = "gate-status success";
+statusEl.textContent = action === "open" ? "✅ 開門成功！" : "✅ 關門成功！";
+} catch (err) {
+  console.error(`[${stationName}]`, err );
+statusEl.className = "gate-status error";
+statusEl.textContent =`❌ 失敗：${err.message.substring(0, 50)}`;
+} finally {
+  setTimeout( () => {
+    buttons.forEach(button =>button.disabled =false);
+  }, 2000 );
+}
+}
+/* ========================================================= 從停車場跳到費用
+========================================================= */
+function openFeeFromStation(stationName) {
+  closeStationModal();
+  document.getElementById("parkingLot").value = stationName;
+  updateRateInfo();
+  document.getElementById("feeResult").classList.remove("show");
+  document.getElementById("feeError").style.display = "none";
+  setEntryTime("00:00");
+  document.getElementById( "feeCalculator" ).scrollIntoView({
+    behavior: "smooth", block: "start"
+  });
+}
+/* ========================================================= 自製時間選擇器
+========================================================= */
+let selectedHour = 0;
+let selectedMinute = 0;
+function buildTimePicker() {
+  const hourScroll = document.getElementById( "hourScroll" );
+  const minuteScroll = document.getElementById( "minuteScroll" );
+  hourScroll.innerHTML = "";
+  minuteScroll.innerHTML = "";
+  /* 小時 00 ~ 23 */
+  for (let hour = 0;hour <= 23;hour++) {
+    const button = document.createElement( "button" );
+    button.type = "button";
+    button.className = "time-option";
+    button.textContent = String(hour).padStart(2,"0");
+    button.dataset.value = hour;
+    button.onclick = () =>
+    selectHour(hour);
+    hourScroll.appendChild(button);
+  }
+  /* 分鐘 00 ~ 59 */
+  for (let minute = 0;minute <= 59;minute++) {
+    const button = document.createElement( "button" );
+    button.type = "button";
+    button.className = "time-option";
+    button.textContent = String(minute).padStart(2,"0");
+    button.dataset.value = minute;
+    button.onclick = () =>
+    selectMinute(minute);
+    minuteScroll.appendChild(button);
+  }
+}
+function setEntryTime(value) {
+  document.getElementById("entryTime").value = value;
+}
 /*
-  點進時間欄位時：
-  如果目前是預設 00:00，直接全選，
-  方便手機直接輸入新的時間。
+點進時間欄位時：
+如果目前是預設 00:00，直接全選，
+方便手機直接輸入新的時間。
 */
 function handleEntryTimeFocus(input) {
-
   if (input.value === "00:00") {
-
     setTimeout(() => {
       input.select();
     }, 50);
-
   }
-
 }
-
-
-    /*
-    手機只需要輸入數字。
-
-    例如：
-    8     → 8
-    83    → 83
-    830   → 08:30
-    0830  → 08:30
-    1350  → 13:50
-    */
-   function handleEntryTimeInput(input) {
-
-  let digits =
-    input.value
-      .replace(/\D/g, "")
-      .slice(0, 4);
-
-
+/*
+手機只需要輸入數字。
+例如：
+8     → 8
+83    → 83
+830   → 08:30
+0830  → 08:30
+1350  → 13:50
+*/
+function handleEntryTimeInput(input) {
+  let digits = input.value .replace(/\D/g, "") .slice(0, 4);
   /*
-    未滿 4 碼時，不做任何格式化
-
-    例如：
-    1   → 1
-    16  → 16
-    163 → 163
+  未滿 4 碼時，不做任何格式化
+  例如：
+  1   → 1
+  16  → 16
+  163 → 163
   */
   if (digits.length < 4) {
-
-    input.value =
-      digits;
-
+    input.value = digits;
     return;
-
   }
-
-
   /*
-    只有輸入滿 4 碼才轉成 HH:MM
-
-    例如：
-    1630 → 16:30
-    0830 → 08:30
+  只有輸入滿 4 碼才轉成 HH:MM
+  例如：
+  1630 → 16:30
+  0830 → 08:30
   */
-  const hour =
-    Number(
-      digits.slice(0, 2)
-    );
-
-
-  const minute =
-    Number(
-      digits.slice(2, 4)
-    );
-
-
-  if (
-    hour > 23 ||
-    minute > 59
-  ) {
-
-    input.value =
-      digits;
-
+  const hour = Number( digits.slice(0, 2) );
+  const minute = Number( digits.slice(2, 4) );
+  if (hour > 23 ||minute > 59) {
+    input.value = digits;
     return;
-
   }
-
-
-  input.value =
-    `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-
+  input.value =`${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
 }
-
-    /*
-    離開欄位時整理格式
-    */
-    function normalizeEntryTime(input) {
-
-  let value =
-    input.value.trim();
-
-
+/*
+離開欄位時整理格式
+*/
+function normalizeEntryTime(input) {
+  let value = input.value.trim();
   if (!value) {
-
     return;
-
   }
-
-
   /*
-    已經是正確 HH:MM
+  已經是正確 HH:MM
   */
   if (/^\d{2}:\d{2}$/.test(value)) {
-
-    const [
-      hourText,
-      minuteText
-    ] =
-      value.split(":");
-
-
-    const hour =
-      Number(hourText);
-
-
-    const minute =
-      Number(minuteText);
-
-
-    if (
-      hour >= 0 &&
-      hour <= 23 &&
-      minute >= 0 &&
-      minute <= 59
-    ) {
-
+    const [ hourText, minuteText ] = value.split(":");
+    const hour = Number(hourText);
+    const minute = Number(minuteText);
+    if (hour >= 0 &&hour <= 23 &&minute >= 0 &&minute <= 59) {
       return;
-
     }
-
   }
-
-
-  let digits =
-    value
-      .replace(/\D/g, "")
-      .slice(0, 4);
-
-
+  let digits = value .replace(/\D/g, "") .slice(0, 4);
   /*
-    1 碼：
-    8 → 08:00
+  1 碼：
+  8 → 08:00
   */
   if (digits.length === 1) {
-
-    const hour =
-      Number(digits);
-
-
-    if (
-      hour >= 0 &&
-      hour <= 9
-    ) {
-
-      input.value =
-        `0${hour}:00`;
-
-      return;
-
-    }
-
-  }
-
-
-  /*
-    2 碼：
-    16 → 16:00
-  */
-  if (digits.length === 2) {
-
-    const hour =
-      Number(digits);
-
-
-    if (
-      hour >= 0 &&
-      hour <= 23
-    ) {
-
-      input.value =
-        `${String(hour).padStart(2, "0")}:00`;
-
-      return;
-
-    }
-
-  }
-
-
-  /*
-    3 碼：
-    不自動亂猜
-    例如 163 不知道你是 01:63 還是 16:30 還沒打完
-    所以直接保留
-  */
-  if (digits.length === 3) {
-
-    input.value =
-      digits;
-
-    return;
-
-  }
-
-
-  /*
-    4 碼：
-    1630 → 16:30
-  */
-  if (digits.length === 4) {
-
-    const hour =
-      Number(
-        digits.slice(0, 2)
-      );
-
-
-    const minute =
-      Number(
-        digits.slice(2, 4)
-      );
-
-
-    if (
-      hour >= 0 &&
-      hour <= 23 &&
-      minute >= 0 &&
-      minute <= 59
-    ) {
-
-      input.value =
-        `${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
-
-      return;
-
-    }
-
-  }
-
-
-  /*
-    不合法才清空
-  */
-  input.value = "";
-
+    const hour = Number(digits);
+    if (hour >= 0 &&hour <= 9) {
+      input.value =`0${hour}:00`;
+return;
 }
-
-
-  function openTimePicker() {
-
-    const currentValue =
-      document.getElementById(
-        "entryTime"
-      ).value ||
-      "00:00";
-
-
-    const parts =
-      currentValue.split(
-        ":"
-      );
-
-
-    selectedHour =
-      Number(
-        parts[0]
-      ) ||
-      0;
-
-
-    selectedMinute =
-      Number(
-        parts[1]
-      ) ||
-      0;
-
-
-    refreshTimePicker();
-
-
-    document.getElementById(
-      "customTimeModal"
-    ).classList.add(
-      "show"
-    );
-
-
-    document.body.classList.add(
-      "modal-open"
-    );
-
-
-    setTimeout(
-      () => {
-
-        scrollSelectedTime();
-
-      },
-      60
-    );
-
-  }
-
-
-
-  function closeTimePicker() {
-
-    document.getElementById(
-      "customTimeModal"
-    ).classList.remove(
-      "show"
-    );
-
-
-    /*
-      如果停車場彈窗還開著，
-      body 仍維持鎖定。
-    */
-
-    if (
-      !document.getElementById(
-        "stationModal"
-      ).classList.contains(
-        "show"
-      )
-    ) {
-
-      document.body.classList.remove(
-        "modal-open"
-      );
-
-    }
-
-  }
-
-
-
-  function selectHour(
-    hour
-  ) {
-
-    selectedHour =
-      hour;
-
-
-    refreshTimePicker();
-
-  }
-
-
-
-  function selectMinute(
-    minute
-  ) {
-
-    selectedMinute =
-      minute;
-
-
-    refreshTimePicker();
-
-  }
-
-
-
-  function refreshTimePicker() {
-
-    const hourText =
-      String(
-        selectedHour
-      ).padStart(
-        2,
-        "0"
-      );
-
-
-    const minuteText =
-      String(
-        selectedMinute
-      ).padStart(
-        2,
-        "0"
-      );
-
-
-    document.getElementById(
-      "timePreviewHour"
-    ).textContent =
-      hourText;
-
-
-    document.getElementById(
-      "timePreviewMinute"
-    ).textContent =
-      minuteText;
-
-
-    document
-      .querySelectorAll(
-        "#hourScroll .time-option"
-      )
-      .forEach(
-        button => {
-
-          button.classList.toggle(
-
-            "selected",
-
-            Number(
-              button.dataset.value
-            ) ===
-            selectedHour
-
-          );
-
-        }
-      );
-
-
-    document
-      .querySelectorAll(
-        "#minuteScroll .time-option"
-      )
-      .forEach(
-        button => {
-
-          button.classList.toggle(
-
-            "selected",
-
-            Number(
-              button.dataset.value
-            ) ===
-            selectedMinute
-
-          );
-
-        }
-      );
-
-  }
-
-
-
-  function scrollSelectedTime() {
-
-    const hourButton =
-      document.querySelector(
-        `#hourScroll .time-option[data-value="${selectedHour}"]`
-      );
-
-
-    const minuteButton =
-      document.querySelector(
-        `#minuteScroll .time-option[data-value="${selectedMinute}"]`
-      );
-
-
-    if (
-      hourButton
-    ) {
-
-      hourButton.scrollIntoView({
-
-        block:
-          "center"
-
-      });
-
-    }
-
-
-    if (
-      minuteButton
-    ) {
-
-      minuteButton.scrollIntoView({
-
-        block:
-          "center"
-
-      });
-
-    }
-
-  }
-
-
-
-  function confirmTimePicker() {
-
-    const hour =
-      String(
-        selectedHour
-      ).padStart(
-        2,
-        "0"
-      );
-
-
-    const minute =
-      String(
-        selectedMinute
-      ).padStart(
-        2,
-        "0"
-      );
-
-
-    const value =
-      `${hour}:${minute}`;
-
-
-    setEntryTime(
-      value
-    );
-
-
-    closeTimePicker();
-
-  }
-
-
-
-  function timePickerBackgroundClick(
-    event
-  ) {
-
-    if (
-      event.target.id ===
-      "customTimeModal"
-    ) {
-
-      closeTimePicker();
-
-    }
-
-  }
-
-
-
-  /* =========================================================
-     日期工具
-  ========================================================= */
-
-  function formatDateInput(
-    date
-  ) {
-
-    const year =
-      date.getFullYear();
-
-
-    const month =
-      String(
-        date.getMonth() + 1
-      ).padStart(
-        2,
-        "0"
-      );
-
-
-    const day =
-      String(
-        date.getDate()
-      ).padStart(
-        2,
-        "0"
-      );
-
-
-    return (
-      `${year}-${month}-${day}`
-    );
-
-  }
-
-
-
-  function setTodayDefault() {
-
-    const today =
-      new Date();
-
-
-    document.getElementById(
-      "entryDate"
-    ).value =
-      formatDateInput(
-        today
-      );
-
-
-    setEntryTime(
-      "00:00"
-    );
-
-  }
-
-
-
-  function isWeekend(
-    date
-  ) {
-
-    const day =
-      date.getDay();
-
-
-    return (
-      day === 0 ||
-      day === 6
-    );
-
-  }
-
-
-
-  function sameCalendarDay(
-    a,
-    b
-  ) {
-
-    return (
-
-      a.getFullYear() ===
-        b.getFullYear()
-
-      &&
-
-      a.getMonth() ===
-        b.getMonth()
-
-      &&
-
-      a.getDate() ===
-        b.getDate()
-
-    );
-
-  }
-
-
-
-  function getNextMidnight(
-    date
-  ) {
-
-    return new Date(
-
-      date.getFullYear(),
-
-      date.getMonth(),
-
-      date.getDate() + 1,
-
-      0,
-
-      0,
-
-      0,
-
-      0
-
-    );
-
-  }
-
-
-
-  /* =========================================================
-     平日 / 假日
-  ========================================================= */
-
-  function getDayType(
-    date,
-    forceHoliday
-  ) {
-
-    if (
-      forceHoliday
-    ) {
-
-      return "holiday";
-
-    }
-
-
-    if (
-      isWeekend(
-        date
-      )
-    ) {
-
-      return "holiday";
-
-    }
-
-
-    return "weekday";
-
-  }
-
-
-
-  function getRate(
-    rule,
-    date,
-    forceHoliday
-  ) {
-
-    const dayType =
-      getDayType(
-        date,
-        forceHoliday
-      );
-
-
-    if (
-      dayType ===
-      "holiday"
-    ) {
-
-      return {
-
-        rate:
-          rule.holidayRate,
-
-        max:
-          rule.holidayMax,
-
-        type:
-          "假日"
-
-      };
-
-    }
-
-
-    return {
-
-      rate:
-        rule.weekdayRate,
-
-      max:
-        rule.weekdayMax,
-
-      type:
-        "平日"
-
-    };
-
-  }
-
-
-
-  /* =========================================================
-     顯示費率
-  ========================================================= */
-
-  function updateRateInfo() {
-
-    const station =
-      document.getElementById(
-        "parkingLot"
-      ).value;
-
-
-    const rule =
-      PARKING_RATES[
-        station
-      ];
-
-
-    const forceHoliday =
-      document.getElementById(
-        "forceHoliday"
-      ).checked;
-
-
-    if (
-      !rule
-    ) {
-
-      return;
-
-    }
-
-
-    let html =
-      "";
-
-
-    if (
-      rule.weekdayRate ===
-      rule.holidayRate
-    ) {
-
-      html +=
-        `每半小時 <strong>${rule.weekdayRate} 元</strong>`;
-
-    }
-
-    else {
-
-      html +=
-        `平日每半小時 <strong>${rule.weekdayRate} 元</strong><br>`;
-
-
-      html +=
-        `假日每半小時 <strong>${rule.holidayRate} 元</strong>`;
-
-    }
-
-
-    if (
-      rule.firstHourMinimum
-    ) {
-
-      html +=
-        `<br>第一小時未滿 1 小時，以 1 小時計`;
-
-    }
-
-
-    if (
-      rule.weekdayMax ===
-        rule.holidayMax
-
-      &&
-
-      rule.weekdayMax !==
-        null
-    ) {
-
-      html +=
-        `<br>每日最高 <strong>${rule.weekdayMax} 元</strong>`;
-
-    }
-
-    else {
-
-      html +=
-        "<br>";
-
-
-      if (
-        rule.weekdayMax !==
-        null
-      ) {
-
-        html +=
-          `平日最高 <strong>${rule.weekdayMax} 元</strong>`;
-
-      }
-
-      else {
-
-        html +=
-          "平日無上限";
-
-      }
-
-
-      html +=
-        " / ";
-
-
-      if (
-        rule.holidayMax !==
-        null
-      ) {
-
-        html +=
-          `假日最高 <strong>${rule.holidayMax} 元</strong>`;
-
-      }
-
-      else {
-
-        html +=
-          "假日無上限";
-
-      }
-
-    }
-
-
-    if (
-      forceHoliday
-    ) {
-
-      html +=
-        `<br><strong style="color:#d84315;">目前強制以假日費率計算</strong>`;
-
-    }
-
-
-    document.getElementById(
-      "rateInfo"
-    ).innerHTML =
-      html;
-
-  }
-
-
-
-  /* =========================================================
-     單日停車費
-  ========================================================= */
-
-  function calculateDayFee(
-    minutes,
-    rule,
-    date,
-    forceHoliday,
-    applyFirstHourMinimum
-  ) {
-
-    if (
-      minutes <= 0
-    ) {
-
-      return 0;
-
-    }
-
-
-    const rateInfo =
-      getRate(
-        rule,
-        date,
-        forceHoliday
-      );
-
-
-    let units =
-      Math.ceil(
-        minutes / 30
-      );
-
-
-    /*
-      第一小時未滿一小時
-      直接收滿一小時
-    */
-
-    if (
-      applyFirstHourMinimum
-
-      &&
-
-      rule.firstHourMinimum
-
-      &&
-
-      minutes < 60
-    ) {
-
-      units =
-        Math.max(
-          units,
-          2
-        );
-
-    }
-
-
-    let fee =
-      units *
-      rateInfo.rate;
-
-
-    if (
-      rateInfo.max !==
-        null
-
-      &&
-
-      fee >
-        rateInfo.max
-    ) {
-
-      fee =
-        rateInfo.max;
-
-    }
-
-
-    return fee;
-
-  }
-
-
-
-  /* =========================================================
-     整段停車費
-  ========================================================= */
-
-  function calculateParkingFee(
-    entry,
-    exit,
-    rule,
-    forceHoliday
-  ) {
-
-    const totalMinutes =
-      (
-        exit.getTime() -
-        entry.getTime()
-      ) / 60000;
-
-
-    if (
-      totalMinutes <= 0
-    ) {
-
-      return {
-
-        fee:
-          0,
-
-        totalMinutes:
-          0
-
-      };
-
-    }
-
-
-    /*
-      同一天
-    */
-
-    if (
-      sameCalendarDay(
-        entry,
-        exit
-      )
-    ) {
-
-      const fee =
-        calculateDayFee(
-
-          totalMinutes,
-
-          rule,
-
-          entry,
-
-          forceHoliday,
-
-          true
-
-        );
-
-
-      return {
-
-        fee,
-
-        totalMinutes
-
-      };
-
-    }
-
-
-    /*
-      跨日但總時間未滿一小時
-    */
-
-    if (
-      rule.firstHourMinimum
-
-      &&
-
-      totalMinutes < 60
-    ) {
-
-      const rateInfo =
-        getRate(
-          rule,
-          entry,
-          forceHoliday
-        );
-
-
-      let fee =
-        rateInfo.rate *
-        2;
-
-
-      if (
-        rateInfo.max !==
-          null
-
-        &&
-
-        fee >
-          rateInfo.max
-      ) {
-
-        fee =
-          rateInfo.max;
-
-      }
-
-
-      return {
-
-        fee,
-
-        totalMinutes
-
-      };
-
-    }
-
-
-    /*
-      跨日
-    */
-
-    let totalFee =
-      0;
-
-
-    let currentStart =
-      new Date(
-        entry
-      );
-
-
-    while (
-      currentStart <
-      exit
-    ) {
-
-      const nextMidnight =
-        getNextMidnight(
-          currentStart
-        );
-
-
-      const segmentEnd =
-        nextMidnight <
-        exit
-
-          ? nextMidnight
-
-          : exit;
-
-
-      const segmentMinutes =
-        (
-          segmentEnd.getTime() -
-          currentStart.getTime()
-        ) / 60000;
-
-
-      const dayFee =
-        calculateDayFee(
-
-          segmentMinutes,
-
-          rule,
-
-          currentStart,
-
-          forceHoliday,
-
-          false
-
-        );
-
-
-      totalFee +=
-        dayFee;
-
-
-      currentStart =
-        segmentEnd;
-
-    }
-
-
-    return {
-
-      fee:
-        totalFee,
-
-      totalMinutes
-
-    };
-
-  }
-
-
-
-  /* =========================================================
-     停車時間顯示
-  ========================================================= */
-
-  function formatDuration(
-    minutes
-  ) {
-
-    if (
-      minutes < 1
-    ) {
-
-      return (
-        "未滿 1 分鐘"
-      );
-
-    }
-
-
-    const roundedMinutes =
-      Math.ceil(
-        minutes
-      );
-
-
-    const days =
-      Math.floor(
-        roundedMinutes /
-        1440
-      );
-
-
-    const remaining =
-      roundedMinutes %
-      1440;
-
-
-    const hours =
-      Math.floor(
-        remaining /
-        60
-      );
-
-
-    const mins =
-      remaining %
-      60;
-
-
-    const parts =
-      [];
-
-
-    if (
-      days > 0
-    ) {
-
-      parts.push(
-        `${days} 天`
-      );
-
-    }
-
-
-    if (
-      hours > 0
-    ) {
-
-      parts.push(
-        `${hours} 小時`
-      );
-
-    }
-
-
-    if (
-      mins > 0
-    ) {
-
-      parts.push(
-        `${mins} 分鐘`
-      );
-
-    }
-
-
-    return (
-      parts.length >
-      0
-
-        ? parts.join(
-            " "
-          )
-
-        : "未滿 1 分鐘"
-    );
-
-  }
-
-
-
-  /* =========================================================
-     計算目前停車費
-  ========================================================= */
-
-  function calculateCurrentFee() {
-
-    const station =
-      document.getElementById(
-        "parkingLot"
-      ).value;
-
-
-    const dateValue =
-      document.getElementById(
-        "entryDate"
-      ).value;
-
-
-    const timeValue =
-      document.getElementById(
-        "entryTime"
-      ).value;
-
-
-    const forceHoliday =
-      document.getElementById(
-        "forceHoliday"
-      ).checked;
-
-
-    const errorEl =
-      document.getElementById(
-        "feeError"
-      );
-
-
-    const resultEl =
-      document.getElementById(
-        "feeResult"
-      );
-
-
-    errorEl.style.display =
-      "none";
-
-
-    document.getElementById(
-      "copyStatus"
-    ).style.display =
-      "none";
-
-
-    if (
-      !dateValue
-    ) {
-
-      showFeeError(
-        "請選擇進場日期"
-      );
-
-
-      return;
-
-    }
-
-
-    if (
-      !timeValue
-    ) {
-
-      showFeeError(
-        "請輸入客人的進場時間"
-      );
-
-
-      return;
-
-    }
-    const timeMatch =
-  timeValue.match(
-    /^(\d{2}):(\d{2})$/
-  );
-
-
-if (!timeMatch) {
-
-  showFeeError(
-    "進場時間格式錯誤，例如請輸入 0830"
-  );
-
+}
+/*
+2 碼：
+16 → 16:00
+*/
+if (digits.length === 2) {
+  const hour = Number(digits);
+  if (hour >= 0 &&hour <= 23) {
+    input.value =`${String(hour).padStart(2, "0")}:00`;
+return;
+}
+}
+/*
+3 碼：
+不自動亂猜
+例如 163 不知道你是 01:63 還是 16:30 還沒打完
+所以直接保留
+*/
+if (digits.length === 3) {
+  input.value = digits;
   return;
-
 }
-
-
-        const entryHour =
-        Number(
-            timeMatch[1]
-        );
-
-
-        const entryMinute =
-        Number(
-            timeMatch[2]
-        );
-
-
-        if (
-        entryHour < 0 ||
-        entryHour > 23 ||
-        entryMinute < 0 ||
-        entryMinute > 59
-        ) {
-
-        showFeeError(
-            "請輸入正確的進場時間"
-        );
-
-        return;
-
-        }
-
-    const entry =
-      new Date(
-        `${dateValue}T${timeValue}:00`
-      );
-
-
-    const now =
-      new Date();
-
-
-    if (
-      Number.isNaN(
-        entry.getTime()
-      )
-    ) {
-
-      showFeeError(
-        "進場時間格式錯誤"
-      );
-
-
-      return;
-
-    }
-
-
-    if (
-      entry >=
-      now
-    ) {
-
-      showFeeError(
-        "進場時間不能晚於目前時間"
-      );
-
-
-      return;
-
-    }
-
-
-    const rule =
-      PARKING_RATES[
-        station
-      ];
-
-
-    if (
-      !rule
-    ) {
-
-      showFeeError(
-        "找不到這個停車場的費率"
-      );
-
-
-      return;
-
-    }
-
-
-    const calculation =
-      calculateParkingFee(
-
-        entry,
-
-        now,
-
-        rule,
-
-        forceHoliday
-
-      );
-
-
-    const durationText =
-      formatDuration(
-        calculation.totalMinutes
-      );
-
-
-    document.getElementById(
-      "resultStation"
-    ).textContent =
-      `📍 ${station}`;
-
-
-    document.getElementById(
-      "durationResult"
-    ).textContent =
-      `您的停車時間為：${durationText}`;
-
-
-    document.getElementById(
-      "amountResult"
-    ).textContent =
-      `收款：${calculation.fee} 元`;
-
-
-    document.getElementById(
-      "calculationTime"
-    ).textContent =
-      `計算至目前時間：${formatCurrentTime(now)}`;
-
-
-    resultEl.classList.add(
-      "show"
-    );
-
-
-    lastCalculation = {
-      station,
-      durationText,
-      fee: calculation.fee,
-      entry,
-      calculatedAt: now,
-      rule,
-      forceHoliday
+/*
+4 碼：
+1630 → 16:30
+*/
+if (digits.length === 4) {
+  const hour = Number( digits.slice(0, 2) );
+  const minute = Number( digits.slice(2, 4) );
+  if (hour >= 0 &&hour <= 23 &&minute >= 0 &&minute <= 59) {
+    input.value =`${String(hour).padStart(2, "0")}:${String(minute).padStart(2, "0")}`;
+return;
+}
+}
+/*
+不合法才清空
+*/
+input.value = "";
+}
+function openTimePicker() {
+  const currentValue = document.getElementById( "entryTime" ).value || "00:00";
+  const parts = currentValue.split( ":" );
+  selectedHour = Number(parts[0]) || 0;
+  selectedMinute = Number(parts[1]) || 0;
+  refreshTimePicker();
+  document.getElementById("customTimeModal").classList.add("show");
+  document.body.classList.add("modal-open");
+  setTimeout(() => {scrollSelectedTime();},60);
+}
+function closeTimePicker() {
+  document.getElementById("customTimeModal").classList.remove("show");
+  /*
+  如果停車場彈窗還開著，
+  body 仍維持鎖定。
+  */
+  if ( !document.getElementById("stationModal").classList.contains("show") ) {
+    document.body.classList.remove("modal-open");
+  }
+}
+function selectHour(hour) {
+  selectedHour = hour;
+  refreshTimePicker();
+}
+function selectMinute(minute) {
+  selectedMinute = minute;
+  refreshTimePicker();
+}
+function refreshTimePicker() {
+  const hourText = String( selectedHour ).padStart(2,"0");
+  const minuteText = String( selectedMinute ).padStart(2,"0");
+  document.getElementById("timePreviewHour").textContent = hourText;
+  document.getElementById("timePreviewMinute").textContent = minuteText;
+  document .querySelectorAll("#hourScroll .time-option") .forEach( button => {
+    button.classList.toggle( "selected", Number(button.dataset.value) === selectedHour );
+  } );
+  document .querySelectorAll("#minuteScroll .time-option") .forEach( button => {
+    button.classList.toggle( "selected", Number(button.dataset.value) === selectedMinute );
+  } );
+}
+function scrollSelectedTime() {
+  const hourButton = document.querySelector(`#hourScroll .time-option[data-value="${selectedHour}"]`);
+const minuteButton = document.querySelector(`#minuteScroll .time-option[data-value="${selectedMinute}"]`);
+if (hourButton) {
+  hourButton.scrollIntoView({
+    block: "center"
+  });
+}
+if (minuteButton) {
+  minuteButton.scrollIntoView({
+    block: "center"
+  });
+}
+}
+function confirmTimePicker() {
+  const hour = String( selectedHour ).padStart(2,"0");
+  const minute = String( selectedMinute ).padStart(2,"0");
+  const value =`${hour}:${minute}`;
+setEntryTime(value);
+closeTimePicker();
+}
+function timePickerBackgroundClick(event) {
+  if (event.target.id ==="customTimeModal") {
+    closeTimePicker();
+  }
+}
+/* ========================================================= 日期工具
+========================================================= */
+function formatDateInput(date) {
+  const year = date.getFullYear();
+  const month = String( date.getMonth() + 1 ).padStart(2,"0");
+  const day = String( date.getDate() ).padStart(2,"0");
+  return (`${year}-${month}-${day}`);
+}
+function setTodayDefault() {
+  const today = new Date();
+  document.getElementById("entryDate").value = formatDateInput(today);
+  setEntryTime("00:00");
+}
+function isWeekend(date) {
+  const day = date.getDay();
+  return (day === 0 ||day === 6);
+}
+function sameCalendarDay(a, b) {
+  return ( a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate() );
+}
+function getNextMidnight(date) {
+  return new Date( date.getFullYear(), date.getMonth(), date.getDate() + 1, 0, 0, 0, 0 );
+}
+/* ========================================================= 平日 / 假日
+========================================================= */
+function getDayType(date, forceHoliday) {
+  if (forceHoliday) {
+    return "holiday";
+  }
+  if (isWeekend(date)) {
+    return "holiday";
+  }
+  return "weekday";
+}
+function getRate(rule, date, forceHoliday) {
+  const dayType = getDayType( date, forceHoliday );
+  if (dayType ==="holiday") {
+    return {
+      rate: rule.holidayRate, max: rule.holidayMax, type: "假日"
     };
-
   }
-
-
-
-  function showFeeError(
-    message
-  ) {
-
-    const errorEl =
-      document.getElementById(
-        "feeError"
-      );
-
-
-    errorEl.textContent =
-      `⚠️ ${message}`;
-
-
-    errorEl.style.display =
-      "block";
-
-
-    document.getElementById(
-      "feeResult"
-    ).classList.remove(
-      "show"
-    );
-
+  return {
+    rate: rule.weekdayRate, max: rule.weekdayMax, type: "平日"
+  };
+}
+/* ========================================================= 顯示費率
+========================================================= */
+function updateRateInfo() {
+  const station = document.getElementById( "parkingLot" ).value;
+  const rule = PARKING_RATES[ station ];
+  const forceHoliday = document.getElementById( "forceHoliday" ).checked;
+  if (!rule) {
+    return;
   }
-
-
-
-  function formatCurrentTime(
-    date
-  ) {
-
-    const year =
-      date.getFullYear();
-
-
-    const month =
-      String(
-        date.getMonth() + 1
-      ).padStart(
-        2,
-        "0"
-      );
-
-
-    const day =
-      String(
-        date.getDate()
-      ).padStart(
-        2,
-        "0"
-      );
-
-
-    const hour =
-      String(
-        date.getHours()
-      ).padStart(
-        2,
-        "0"
-      );
-
-
-    const minute =
-      String(
-        date.getMinutes()
-      ).padStart(
-        2,
-        "0"
-      );
-
-
-    return (
-      `${year}/${month}/${day} ${hour}:${minute}`
-    );
-
+  let html = "";
+  if (rule.weekdayRate ===rule.holidayRate) {
+    html +=`每半小時 <strong>${rule.weekdayRate} 元</strong>`;
+}
+else {
+  html +=`平日每半小時 <strong>${rule.weekdayRate} 元</strong><br>`;
+html +=`假日每半小時 <strong>${rule.holidayRate} 元</strong>`;
+}
+if (rule.firstHourMinimum) {
+  html +=`<br>第一小時未滿 1 小時，以 1 小時計`;
+}
+if ( rule.weekdayMax === rule.holidayMax && rule.weekdayMax !== null ) {
+  html +=`<br>每日最高 <strong>${rule.weekdayMax} 元</strong>`;
+}
+else {
+  html += "<br>";
+  if (rule.weekdayMax !==null) {
+    html +=`平日最高 <strong>${rule.weekdayMax} 元</strong>`;
+}
+else {
+  html += "平日無上限";
+}
+html += " / ";
+if (rule.holidayMax !==null) {
+  html +=`假日最高 <strong>${rule.holidayMax} 元</strong>`;
+}
+else {
+  html += "假日無上限";
+}
+}
+if (forceHoliday) {
+  html +=`<br><strong style="color:#d84315;">目前強制以假日費率計算</strong>`;
+}
+document.getElementById("rateInfo").innerHTML = html;
+}
+/* ========================================================= 單日停車費
+========================================================= */
+function calculateDayFee(minutes, rule, date, forceHoliday, applyFirstHourMinimum) {
+  if (minutes <= 0) {
+    return 0;
   }
-
-  function buildCopyRateText(rule, forceHoliday) {
+  const rateInfo = getRate( rule, date, forceHoliday );
+  let units = Math.ceil( minutes / 30 );
+  /*
+  第一小時未滿一小時
+  直接收滿一小時
+  */
+  if ( applyFirstHourMinimum && rule.firstHourMinimum && minutes < 60 ) {
+    units = Math.max(units,2);
+  }
+  let fee = units *
+  rateInfo.rate;
+  if ( rateInfo.max !== null && fee >
+  rateInfo.max ) {
+    fee = rateInfo.max;
+  }
+  return fee;
+}
+/* ========================================================= 整段停車費
+========================================================= */
+function calculateParkingFee(entry, exit, rule, forceHoliday) {
+  const totalMinutes = ( exit.getTime() -
+  entry.getTime() ) / 60000;
+  if (totalMinutes <= 0) {
+    return {
+      fee: 0, totalMinutes: 0
+    };
+  }
+  /*
+  同一天
+  */
+  if (sameCalendarDay(entry,exit)) {
+    const fee = calculateDayFee( totalMinutes, rule, entry, forceHoliday, true );
+    return {
+      fee, totalMinutes
+    };
+  }
+  /*
+  跨日但總時間未滿一小時
+  */
+  if (rule.firstHourMinimum&&totalMinutes < 60) {
+    const rateInfo = getRate( rule, entry, forceHoliday );
+    let fee = rateInfo.rate *
+    2;
+    if ( rateInfo.max !== null && fee >
+    rateInfo.max ) {
+      fee = rateInfo.max;
+    }
+    return {
+      fee, totalMinutes
+    };
+  }
+  /*
+  跨日
+  */
+  let totalFee = 0;
+  let currentStart = new Date( entry );
+  while (currentStart <exit) {
+    const nextMidnight = getNextMidnight( currentStart );
+    const segmentEnd = nextMidnight <
+    exit ? nextMidnight : exit;
+    const segmentMinutes = ( segmentEnd.getTime() -
+    currentStart.getTime() ) / 60000;
+    const dayFee = calculateDayFee( segmentMinutes, rule, currentStart, forceHoliday, false );
+    totalFee += dayFee;
+    currentStart = segmentEnd;
+  }
+  return {
+    fee: totalFee, totalMinutes
+  };
+}
+/* ========================================================= 停車時間顯示
+========================================================= */
+function formatDuration(minutes) {
+  if (minutes < 1) {
+    return ("未滿 1 分鐘");
+  }
+  const roundedMinutes = Math.ceil( minutes );
+  const days = Math.floor( roundedMinutes /
+  1440 );
+  const remaining = roundedMinutes %
+  1440;
+  const hours = Math.floor( remaining /
+  60 );
+  const mins = remaining %
+  60;
+  const parts = [];
+  if (days > 0) {
+    parts.push(`${days} 天`);
+}
+if (hours > 0) {
+  parts.push(`${hours} 小時`);
+}
+if (mins > 0) {
+  parts.push(`${mins} 分鐘`);
+}
+return ( parts.length >
+0 ? parts.join(" ") : "未滿 1 分鐘" );
+}
+/* ========================================================= 計算目前停車費
+========================================================= */
+function calculateCurrentFee() {
+  const station = document.getElementById( "parkingLot" ).value;
+  const dateValue = document.getElementById( "entryDate" ).value;
+  const timeValue = document.getElementById( "entryTime" ).value;
+  const forceHoliday = document.getElementById( "forceHoliday" ).checked;
+  const errorEl = document.getElementById( "feeError" );
+  const resultEl = document.getElementById( "feeResult" );
+  errorEl.style.display = "none";
+  document.getElementById("copyStatus").style.display = "none";
+  if (!dateValue) {
+    showFeeError("請選擇進場日期");
+    return;
+  }
+  if (!timeValue) {
+    showFeeError("請輸入客人的進場時間");
+    return;
+  }
+  const timeMatch = timeValue.match( /^(\d{2}):(\d{2})$/ );
+  if (!timeMatch) {
+    showFeeError("進場時間格式錯誤，例如請輸入 0830");
+    return;
+  }
+  const entryHour = Number( timeMatch[1] );
+  const entryMinute = Number( timeMatch[2] );
+  if (entryHour < 0 ||entryHour > 23 ||entryMinute < 0 ||entryMinute > 59) {
+    showFeeError("請輸入正確的進場時間");
+    return;
+  }
+  const entry = new Date(`${dateValue}T${timeValue}:00`);
+const now = new Date();
+if (Number.isNaN(entry.getTime())) {
+  showFeeError("進場時間格式錯誤");
+  return;
+}
+if (entry >=now) {
+  showFeeError("進場時間不能晚於目前時間");
+  return;
+}
+const rule = PARKING_RATES[ station ];
+if (!rule) {
+  showFeeError("找不到這個停車場的費率");
+  return;
+}
+const calculation = calculateParkingFee( entry, now, rule, forceHoliday );
+const durationText = formatDuration( calculation.totalMinutes );
+document.getElementById("resultStation").textContent =`📍 ${station}`;
+document.getElementById("durationResult").textContent =`您的停車時間為：${durationText}`;
+document.getElementById("amountResult").textContent =`收款：${calculation.fee} 元`;
+document.getElementById("calculationTime").textContent =`計算至目前時間：${formatCurrentTime(now)}`;
+resultEl.classList.add("show");
+lastCalculation = {
+  station, durationText, fee: calculation.fee, entry, calculatedAt: now, rule, forceHoliday
+};
+}
+function showFeeError(message) {
+  const errorEl = document.getElementById( "feeError" );
+  errorEl.textContent =`⚠️ ${message}`;
+errorEl.style.display = "block";
+document.getElementById("feeResult").classList.remove("show");
+}
+function formatCurrentTime(date) {
+  const year = date.getFullYear();
+  const month = String( date.getMonth() + 1 ).padStart(2,"0");
+  const day = String( date.getDate() ).padStart(2,"0");
+  const hour = String( date.getHours() ).padStart(2,"0");
+  const minute = String( date.getMinutes() ).padStart(2,"0");
+  return (`${year}/${month}/${day} ${hour}:${minute}`);
+}
+function buildCopyRateText(rule, forceHoliday) {
   const lines = [];
-
   if (rule.weekdayRate === rule.holidayRate) {
     lines.push(`費率：每半小時 ${rule.weekdayRate} 元`);
-  } else {
-    lines.push(`費率：平日每半小時 ${rule.weekdayRate} 元 / 假日每半小時 ${rule.holidayRate} 元`);
-  }
-
-  if (rule.firstHourMinimum) {
-    lines.push("計費規則：第一小時未滿 1 小時，以 1 小時計");
-  } else {
-    lines.push("計費規則：依每半小時計算");
-  }
-
-  if (rule.weekdayMax === rule.holidayMax && rule.weekdayMax !== null) {
-    lines.push(`每日上限：${rule.weekdayMax} 元`);
-  } else {
-    lines.push(`平日上限：${rule.weekdayMax !== null ? rule.weekdayMax + " 元" : "無上限"}`);
-    lines.push(`假日上限：${rule.holidayMax !== null ? rule.holidayMax + " 元" : "無上限"}`);
-  }
-
-  if (forceHoliday) {
-    lines.push("國定假日：今日為國定假日，故以假日費率計算");
-  }
-
-  return lines.join("\n");
+} else {
+  lines.push(`費率：平日每半小時 ${rule.weekdayRate} 元 / 假日每半小時 ${rule.holidayRate} 元`);
 }
-
-  /* =========================================================
-     複製收款資訊
-  ========================================================= */
-
-  async function copyPaymentMessage() {
-
-    if (
-      !lastCalculation
-    ) {
-
-      showFeeError(
-        "請先計算停車費"
-      );
-
-
-      return;
-
-    }
-
-
-    const rateText = buildCopyRateText(lastCalculation.rule, lastCalculation.forceHoliday);
-
-    const text =
-    `停車場：${lastCalculation.station}
+if (rule.firstHourMinimum) {
+  lines.push("計費規則：第一小時未滿 1 小時，以 1 小時計");
+} else {
+  lines.push("計費規則：依每半小時計算");
+}
+if (rule.weekdayMax === rule.holidayMax && rule.weekdayMax !== null) {
+  lines.push(`每日上限：${rule.weekdayMax} 元`);
+} else {
+  lines.push(`平日上限：${rule.weekdayMax !== null ? rule.weekdayMax + " 元" : "無上限"}`);
+lines.push(`假日上限：${rule.holidayMax !== null ? rule.holidayMax + " 元" : "無上限"}`);
+}
+if (forceHoliday) {
+  lines.push("國定假日：今日為國定假日，故以假日費率計算");
+}
+return lines.join("\n");
+}
+/* ========================================================= 複製收款資訊
+========================================================= */
+async function copyPaymentMessage() {
+  if (!lastCalculation) {
+    showFeeError("請先計算停車費");
+    return;
+  }
+  const rateText = buildCopyRateText(lastCalculation.rule, lastCalculation.forceHoliday);
+  const text =`停車場：${lastCalculation.station}
     進場時間：${formatCurrentTime(lastCalculation.entry)}
     計算至時間：${formatCurrentTime(lastCalculation.calculatedAt)}
     您的停車時間為：${lastCalculation.durationText}
@@ -4794,430 +1541,122 @@ if (!timeMatch) {
     帳 號: 1155-4021-1024
 
     轉帳完成，車子開到出口，再通知開門`;
-
-
-    try {
-
-      if (
-        navigator.clipboard &&
-        window.isSecureContext
-      ) {
-
-        await navigator.clipboard.writeText(
-          text
-        );
-
-      }
-
-      else {
-
-        fallbackCopyText(
-          text
-        );
-
-      }
-
-
-      showCopySuccess();
-
-    }
-
-    catch (err) {
-
-      try {
-
-        fallbackCopyText(
-          text
-        );
-
-
-        showCopySuccess();
-
-      }
-
-      catch (fallbackError) {
-
-        alert(
-          "複製失敗，請手動複製文字"
-        );
-
-      }
-
-    }
-
+try {
+  if (navigator.clipboard &&window.isSecureContext) {
+    await navigator.clipboard.writeText(text);
   }
-
-
-
-  function fallbackCopyText(
-    text
-  ) {
-
-    const textarea =
-      document.createElement(
-        "textarea"
-      );
-
-
-    textarea.value =
-      text;
-
-
-    textarea.style.position =
-      "fixed";
-
-
-    textarea.style.left =
-      "-9999px";
-
-
-    textarea.style.top =
-      "-9999px";
-
-
-    document.body.appendChild(
-      textarea
-    );
-
-
-    textarea.focus();
-
-
-    textarea.select();
-
-
-    document.execCommand(
-      "copy"
-    );
-
-
-    textarea.remove();
-
+  else {
+    fallbackCopyText(text);
   }
-
-
-
-  function showCopySuccess() {
-
-    const el =
-      document.getElementById(
-        "copyStatus"
-      );
-
-
-    el.style.display =
-      "block";
-
-
-    setTimeout(
-      () => {
-
-        el.style.display =
-          "none";
-
-      },
-      3000
-    );
-
+  showCopySuccess();
+}
+catch (err) {
+  try {
+    fallbackCopyText(text);
+    showCopySuccess();
   }
-
-
-
-  /* =========================================================
-     版本更新
-  ========================================================= */
-
-  async function checkVersionUpdate() {
-
-    if (
-      isLocalFile
-    ) {
-
-      return false;
-
-    }
-
-
-    try {
-
-      const timestamp =
-        Date.now();
-
-
-      const response =
-        await fetch(
-
-          window.location.href +
-          `?ts=${timestamp}`,
-
-          {
-
-            method:
-              "GET",
-
-            cache:
-              "no-store",
-
-            headers: {
-
-              "Cache-Control":
-                "no-cache, no-store, must-revalidate",
-
-              "Pragma":
-                "no-cache"
-
-            }
-
-          }
-
-        );
-
-
-      const html =
-        await response.text();
-
-
-      const parser =
-        new DOMParser();
-
-
-      const newDoc =
-        parser.parseFromString(
-          html,
-          "text/html"
-        );
-
-
-      if (
-        document.title !==
-        newDoc.title
-      ) {
-
-        window.location.reload();
-
-
-        return true;
-
-      }
-
-
-      return false;
-
-    }
-
-    catch (err) {
-
-      console.warn(
-        "版本檢查失敗：",
-        err.message
-      );
-
-
-      return false;
-
-    }
-
+  catch (fallbackError) {
+    alert("複製失敗，請手動複製文字");
   }
-
-
-
-  /* =========================================================
-     ESC
-  ========================================================= */
-
-  document.addEventListener(
-    "keydown",
-    event => {
-
-      if (
-        event.key ===
-        "Escape"
-      ) {
-
-        if (
-          document.getElementById(
-            "customTimeModal"
-          ).classList.contains(
-            "show"
-          )
-        ) {
-
-          closeTimePicker();
-
-        }
-
-        else {
-
-          closeStationModal();
-
-        }
-
-      }
-
-    }
-  );
-
-
-
-  /* =========================================================
-     頁面載入
-  ========================================================= */
-
-  window.addEventListener(
-    "load",
-    () => {
-
-      setTodayDefault();
-
-
-      buildTimePicker();
-
-
-      updateRateInfo();
-
-
-      renderRecentStations();
-
-
-      renderStationList();
-
-
-      if (
-        !isLocalFile
-      ) {
-
-        setTimeout(
-          checkVersionUpdate,
-          1000
-        );
-
-      }
-
-    }
-  );
-
-
-
-  if (
-    !isLocalFile
-  ) {
-
-    setInterval(
-      checkVersionUpdate,
-      30000
-    );
-
+}
+}
+function fallbackCopyText(text) {
+  const textarea = document.createElement( "textarea" );
+  textarea.value = text;
+  textarea.style.position = "fixed";
+  textarea.style.left = "-9999px";
+  textarea.style.top = "-9999px";
+  document.body.appendChild(textarea);
+  textarea.focus();
+  textarea.select();
+  document.execCommand("copy");
+  textarea.remove();
+}
+function showCopySuccess() {
+  const el = document.getElementById( "copyStatus" );
+  el.style.display = "block";
+  setTimeout( () => {
+    el.style.display = "none";
+  }, 3000 );
+}
+/* ========================================================= 版本更新
+========================================================= */
+async function checkVersionUpdate() {
+  if (isLocalFile) {
+    return false;
   }
-
-
-
-  document.addEventListener(
-    "visibilitychange",
-    () => {
-
-      if (
-        !document.hidden &&
-        !isLocalFile
-      ) {
-
-        checkVersionUpdate();
-
-      }
-
+  try {
+    const timestamp = Date.now();
+    const response = await fetch( window.location.href +`?ts=${timestamp}`, {
+  method: "GET", cache: "no-store", headers: {
+    "Cache-Control": "no-cache, no-store, must-revalidate", "Pragma": "no-cache"
+  }
+} );
+const html = await response.text();
+const parser = new DOMParser();
+const newDoc = parser.parseFromString( html, "text/html" );
+if (document.title !==newDoc.title) {
+  window.location.reload();
+  return true;
+}
+return false;
+}
+catch (err) {
+  console.warn("版本檢查失敗：",err.message);
+  return false;
+}
+}
+/* ========================================================= ESC
+========================================================= */
+document.addEventListener( "keydown", event => {
+  if (event.key ==="Escape") {
+    if ( document.getElementById("customTimeModal").classList.contains("show") ) {
+      closeTimePicker();
     }
-  );
-
-
-
-  /* =========================================================
-     Apple Touch Icon
-  ========================================================= */
-
-  const canvas =
-    document.createElement(
-      "canvas"
-    );
-
-
-  canvas.width =
-    180;
-
-
-  canvas.height =
-    180;
-
-
-  const ctx =
-    canvas.getContext(
-      "2d"
-    );
-
-
-  ctx.fillStyle =
-    "#0066cc";
-
-
-  ctx.beginPath();
-
-
-  ctx.roundRect(
-    0,
-    0,
-    180,
-    180,
-    30
-  );
-
-
-  ctx.fill();
-
-
-  ctx.fillStyle =
-    "white";
-
-
-  ctx.font =
-    "bold 120px Arial";
-
-
-  ctx.textAlign =
-    "center";
-
-
-  ctx.textBaseline =
-    "middle";
-
-
-  ctx.fillText(
-    "P",
-    90,
-    95
-  );
-
-
-  const link =
-    document.createElement(
-      "link"
-    );
-
-
-  link.rel =
-    "apple-touch-icon";
-
-
-  link.href =
-    canvas.toDataURL(
-      "image/png"
-    );
-
-
-  document.head.appendChild(
-    link
-  );
-
-
+    else {
+      closeStationModal();
+    }
+  }
+} );
+/* ========================================================= 頁面載入
+========================================================= */
+window.addEventListener( "load", () => {
+  setTodayDefault();
+  buildTimePicker();
+  updateRateInfo();
+  renderRecentStations();
+  renderStationList();
+  if (!isLocalFile) {
+    setTimeout(checkVersionUpdate,1000);
+  }
+} );
+if (!isLocalFile) {
+  setInterval(checkVersionUpdate,30000);
+}
+document.addEventListener( "visibilitychange", () => {
+  if (!document.hidden &&!isLocalFile) {
+    checkVersionUpdate();
+  }
+} );
+/* ========================================================= Apple Touch Icon
+========================================================= */
+const canvas = document.createElement( "canvas" );
+canvas.width = 180;
+canvas.height = 180;
+const ctx = canvas.getContext( "2d" );
+ctx.fillStyle = "#0066cc";
+ctx.beginPath();
+ctx.roundRect( 0, 0, 180, 180, 30 );
+ctx.fill();
+ctx.fillStyle = "white";
+ctx.font = "bold 120px Arial";
+ctx.textAlign = "center";
+ctx.textBaseline = "middle";
+ctx.fillText("P",90,95);
+const link = document.createElement( "link" );
+link.rel = "apple-touch-icon";
+link.href = canvas.toDataURL("image/png");
+document.head.appendChild(link);
 </script>
-
-
 </body>
 </html>
