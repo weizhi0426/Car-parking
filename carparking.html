@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="application-name" content="停車場控制">
   <meta name="theme-color" content="#0066cc">
-  <title>停車場遠端控制0819v5.4</title>
+  <title>停車場遠端控制0819v5.5</title>
   <style>
     * {
       box-sizing: border-box;
@@ -787,7 +787,7 @@
 </head>
 <body>
   <h1>
-    🅿️ 停車場遠端控制 v5.4
+    🅿️ 停車場遠端控制 v5.5
   </h1>
   <!-- =========================================================
        停車費快速計算
@@ -1099,7 +1099,11 @@
   </div>
 <script>  const WORKER_URL = "https://parking-opener.abc920426920426.workers.dev";
   const isLocalFile = window.location.protocol === "file:";
+  const WOPARKER_TOKEN_STORAGE_KEY = "parking_woparker_operator_token_v1";
   let woparkerOperatorToken = "";
+  try { woparkerOperatorToken = localStorage.getItem(WOPARKER_TOKEN_STORAGE_KEY) || ""; } catch (err) {}
+  function rememberWoparkerToken() { try { localStorage.setItem(WOPARKER_TOKEN_STORAGE_KEY, woparkerOperatorToken); } catch (err) {} }
+  function clearWoparkerToken() { woparkerOperatorToken = ""; try { localStorage.removeItem(WOPARKER_TOKEN_STORAGE_KEY); } catch (err) {} }
   /* =========================================================
      停車場費率
   ========================================================= */
@@ -1721,7 +1725,7 @@ function openExternalParkingSite(url) {
         requestOptions = { method: "POST", headers: { Authorization: `Bearer ${woparkerOperatorToken}` }, cache: "no-store" };
       }
       const response = await fetch(url, requestOptions);
-      if (station.system === "woparker" && response.status === 401) woparkerOperatorToken = "";
+      if (station.system === "woparker" && [401, 403].includes(response.status)) { clearWoparkerToken(); throw new Error("操作 Token 無效，請重新按下按鈕並輸入"); }
       let data = {};
       try {
         data =
@@ -1739,6 +1743,7 @@ function openExternalParkingSite(url) {
         );
       }
       if (station.system === "woparker" && (data.success !== true || Number(data.code) !== 200 || String(data.id) !== String(gate.id) || data.action !== action)) throw new Error(data.error || "門控回應未確認，請先查看現場");
+      if (station.system === "woparker") rememberWoparkerToken();
       statusEl.className =
         "gate-status success";
       statusEl.textContent =
