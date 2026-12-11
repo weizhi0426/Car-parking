@@ -14,7 +14,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="application-name" content="停車場控制">
   <meta name="theme-color" content="#0066cc">
-  <title>停車場遠端控制0819v5.3</title>
+  <title>停車場遠端控制0819v5.4</title>
   <style>
     * {
       box-sizing: border-box;
@@ -787,7 +787,7 @@
 </head>
 <body>
   <h1>
-    🅿️ 停車場遠端控制 v5.3
+    🅿️ 停車場遠端控制 v5.4
   </h1>
   <!-- =========================================================
        停車費快速計算
@@ -1099,6 +1099,7 @@
   </div>
 <script>  const WORKER_URL = "https://parking-opener.abc920426920426.workers.dev";
   const isLocalFile = window.location.protocol === "file:";
+  let woparkerOperatorToken = "";
   /* =========================================================
      停車場費率
   ========================================================= */
@@ -1713,14 +1714,14 @@ function openExternalParkingSite(url) {
           "此停車場沒有開門設定"
         );
       }
-      const response =
-        await fetch(
-          url,
-          {
-            method:
-              "GET"
-          }
-        );
+      let requestOptions = { method: "GET" };
+      if (station.system === "woparker") {
+        if (!woparkerOperatorToken) woparkerOperatorToken = (window.prompt("請輸入 Woparker 操作 Token") || "").trim();
+        if (!woparkerOperatorToken) throw new Error("已取消操作或未輸入 Token");
+        requestOptions = { method: "POST", headers: { Authorization: `Bearer ${woparkerOperatorToken}` }, cache: "no-store" };
+      }
+      const response = await fetch(url, requestOptions);
+      if (station.system === "woparker" && response.status === 401) woparkerOperatorToken = "";
       let data = {};
       try {
         data =
@@ -1737,6 +1738,7 @@ function openExternalParkingSite(url) {
           `HTTP ${response.status}`
         );
       }
+      if (station.system === "woparker" && (data.success !== true || Number(data.code) !== 200 || String(data.id) !== String(gate.id) || data.action !== action)) throw new Error(data.error || "門控回應未確認，請先查看現場");
       statusEl.className =
         "gate-status success";
       statusEl.textContent =
